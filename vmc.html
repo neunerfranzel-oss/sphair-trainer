@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N-back Trainer</title>
+<meta name="claude:search" content="Ein einstellbarer N-back-Trainer für das Arbeitsgedächtnis. Man wählt die N-back-Regel, die Entscheidungszeit, die Anzeigedauer und die Anzahl Durchgänge und entscheidet bei jedem Reiz, ob er dem Reiz von N Schritten zuvor gleicht. Reize sind Felder in einem 3x3-Raster, Buchstaben, Zahlen oder Formen sowie farbige Symbole, bei denen Form und Farbe übereinstimmen müssen; am Ende gibt es eine Auswertung und einen Verlauf.">
+
+
+<style>
+/*
+VOICE: ruhig, präzise, wie eine Übungskarte im Flugtraining
+IDEA: eine Instrumententafel mit einem grossen Anzeigefeld und Drehschaltern als Einstellungen
+PICTURE: das Reizfeld selbst, gross, mit Zeitbalken für die Entscheidungszeit
+COLOUR and TYPE: Himmelblau als Fläche, weisse Tafel, Signalorange als Akzent; Barlow Condensed + Barlow
+LAYOUT: Titelband, darunter Reizfeld links und Einstellungen rechts, unter 760px gestapelt
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#e8f1fa,#0a1626);--band:light-dark(#1f6fc2,#10325c);--panel:light-dark(#ffffff,#13223a);
+--ink:light-dark(#0e1a2b,#e9f0f8);--mute:light-dark(#5a6b80,#9fb0c6);--line:light-dark(#d3dfec,#26395a);
+--acc:#ff5a1f;--ok:light-dark(#137a43,#4fd08a);--bad:light-dark(#c62828,#ff6b6b);--cell:light-dark(#eef4fb,#1a2d4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05}
+header{background:var(--band);color:#fff;padding:22px max(5vw,16px) 26px}
+header h1{margin:0;font-size:clamp(32px,5vw,46px);text-wrap:balance}
+header p{margin:6px 0 0;max-width:70ch;opacity:.9}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,14px) 48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font-size:24px;margin:0 0 12px}
+/* Anzeige */
+#stage{display:flex;flex-direction:column;gap:14px}
+.status{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;font-weight:600;color:var(--mute)}
+.status b{color:var(--ink);font-size:18px}
+.scope{position:relative;aspect-ratio:1/1;max-height:440px;width:100%;margin:0 auto;border-radius:12px;background:var(--cell);display:grid;place-items:center;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:86%;aspect-ratio:1/1}
+.grid div{border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.grid div.on{background:var(--band);border-color:var(--band);box-shadow:0 0 0 4px color-mix(in srgb,var(--band) 30%,transparent)}
+.sym{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(110px,22vw,200px);line-height:1;color:var(--band)}
+.sym svg{width:clamp(130px,26vw,230px);height:auto;display:block}
+.scope.white{background:#fff}
+.rule{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(56px,10vw,96px);color:var(--acc)}
+.scope.white .msg{color:#5a6b80}
+.msg{position:absolute;inset:auto 0 12px;text-align:center;font-weight:600;color:var(--mute)}
+.fb{position:absolute;top:12px;right:14px;font-weight:700;font-size:18px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.timer{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.timer i{display:block;height:100%;width:0;background:var(--acc)}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:600 17px Barlow,sans-serif;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.answers button{min-height:64px;font-size:19px}
+.answers kbd{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid currentColor;border-radius:4px;font:600 13px Barlow;opacity:.7}
+#yes{border-color:var(--band)}#no{}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+/* Einstellungen */
+label{display:block;font-weight:600;margin:12px 0 4px}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+input[type=number],select{font:16px Barlow,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;min-height:44px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{min-height:44px;font-size:15px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin-top:12px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+/* Ergebnis */
+#res .big{font-size:52px;color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0}
+.kpis div{background:var(--cell);border-radius:10px;padding:10px}
+.kpis b{display:block;font-size:22px;font-family:"Barlow Condensed",sans-serif}
+.kpis span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+.wide{grid-column:1/-1}
+.note{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.grid div.on{box-shadow:none}}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(pointer:coarse){kbd{display:none}}@media(max-width:600px){header{padding:12px 16px}header h1{font-size:26px}header p{display:none}main{padding-top:12px}.scope{max-height:44vh}}
+</style>
+</head>
+<body>
+<header>
+<h1>N-back Trainer</h1>
+<p>Du siehst eine Folge von Reizen. Bei jedem Reiz entscheidest du: Ist er gleich wie der Reiz <b>N Schritte vorher</b>? Regel, Zeit und Länge stellst du selbst ein. Fang leicht an und steigere dich.</p>
+</header>
+<main>
+<section class="card" id="stage" aria-label="Übung">
+  <div class="status"><span>Regel <b id="sN">2-back</b></span><span>Reiz <b id="sI">0 / 0</b></span><span>Richtig <b id="sOk">0</b></span></div>
+  <div class="scope" id="scope"><div class="msg" id="msg">Einstellungen wählen und auf Start drücken</div><div class="fb" id="fb"></div><div id="view"></div></div>
+  <div class="timer" aria-hidden="true"><i id="bar"></i></div>
+  <div class="answers">
+    <button id="yes" disabled>Ja<kbd>J</kbd></button>
+    <button id="no" disabled>Nein<kbd>F</kbd></button>
+  </div>
+  <div class="row"><button class="primary" id="start">Start <kbd style="border-color:#fff">Leertaste</kbd></button><button id="stop" disabled>Abbrechen</button></div>
+  <p class="note" id="modeNote"></p>
+</section>
+
+<section class="card" aria-label="Einstellungen">
+  <h2>Einstellungen</h2>
+  <div class="presets" id="presets"></div>
+  <label for="n">N-back-Regel <span class="hint">vergleichen mit dem Reiz N Schritte zurück</span></label>
+  <div class="f"><input type="range" id="n" min="1" max="6" step="1"><input type="number" id="nN" min="1" max="6"></div>
+  <label for="dec">Entscheidungszeit in Sekunden <span class="hint">ab Erscheinen des Reizes</span></label>
+  <div class="f"><input type="range" id="dec" min="0.5" max="10" step="0.1"><input type="number" id="decN" min="0.5" max="10" step="0.1"></div>
+  <label for="show">Anzeigedauer des Reizes in Sekunden <span class="hint">danach bleibt das Feld leer</span></label>
+  <div class="f"><input type="range" id="show" min="0.2" max="10" step="0.1"><input type="number" id="showN" min="0.2" max="10" step="0.1"></div>
+  <label for="len">Anzahl Entscheidungen pro Runde</label>
+  <div class="f"><input type="range" id="len" min="5" max="100" step="1"><input type="number" id="lenN" min="5" max="100"></div>
+  <label for="pm">Anteil „gleich“ in Prozent</label>
+  <div class="f"><input type="range" id="pm" min="10" max="60" step="5"><input type="number" id="pmN" min="10" max="60" step="5"></div>
+  <label for="lure">Anteil Fallen in Prozent <span class="hint">gleiche Form, andere Farbe: richtige Antwort ist „Nein“</span></label>
+  <div class="f"><input type="range" id="lure" min="0" max="80" step="5"><input type="number" id="lureN" min="0" max="80" step="5"></div>
+  <label for="nc">Anzahl Farben</label>
+  <div class="f"><input type="range" id="nc" min="1" max="4" step="1"><input type="number" id="ncN" min="1" max="4"></div>
+  <label for="type">Art der Reize</label>
+  <select id="type"><option value="sym">Symbole (Form und Farbe), wie beim Test</option><option value="pos">Position im 3×3-Raster</option><option value="let">Buchstaben</option><option value="num">Zahlen</option><option value="shape">Formen</option></select>
+  <label for="mode">Antwortweise</label>
+  <select id="mode"><option value="yn">Bei jedem Reiz: gleich oder nicht gleich</option><option value="go">Nur bei „gleich“ drücken, sonst nichts</option></select>
+  <label class="chk"><input type="checkbox" id="adv"> Nach der Antwort sofort weiter</label>
+  <label class="chk"><input type="checkbox" id="fbk"> Rückmeldung nach jeder Antwort zeigen</label>
+  <label class="chk"><input type="checkbox" id="auto"> Automatisch anpassen <span class="hint">ab 85 % wird es schwerer, unter 60 % leichter</span></label>
+</section>
+
+<section class="card wide" id="res" hidden aria-live="polite"></section>
+
+<section class="card wide">
+  <h2>Verlauf</h2>
+  <div class="scroll"><table><thead><tr><th>Datum</th><th>Regel</th><th>Reize</th><th class="n">Zeit</th><th class="n">Anzeige</th><th class="n">Richtig</th><th class="n">Ø Reaktion</th></tr></thead><tbody id="hist"></tbody></table></div>
+  <p class="note" id="histNote"></p>
+  <button id="clr">Verlauf löschen</button>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PRESETS=[
+ {k:'Einstieg',n:1,dec:4,show:2,len:20,pm:30},
+ {k:'Leicht',n:2,dec:3.5,show:1.5,len:25,pm:30},
+ {k:'Mittel',n:2,dec:2.5,show:1,len:30,pm:30},
+ {k:'Schwer',n:3,dec:2,show:0.8,len:40,pm:30},
+ {k:'Sehr schwer',n:4,dec:1.5,show:0.5,len:40,pm:30}];
+const DEF={n:1,dec:4,show:2,len:20,pm:30,lure:30,nc:3,type:'sym',mode:'yn',adv:true,fbk:true,auto:false};
+const LET='BCDFGHKLMNPRST'.split(''),NUM='123456789'.split('');
+const SH=['<circle cx="50" cy="50" r="38"/>','<rect x="14" y="14" width="72" height="72" rx="4"/>','<polygon points="50,10 92,86 8,86"/>','<polygon points="50,6 94,50 50,94 6,50"/>',
+ '<polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38"/>','<path d="M38 8h24v30h30v24H62v30H38V62H8V38h30z"/>','<polygon points="28,10 72,10 94,50 72,90 28,90 6,50"/>','<path d="M50 8a42 42 0 1 1 0 84a42 42 0 1 1 0-84zm0 20a22 22 0 1 0 0 44a22 22 0 1 0 0-44z" fill-rule="evenodd"/>'];
+const SY=[['s','<circle cx="50" cy="50" r="36"/>'],['s','<rect x="16" y="16" width="68" height="68"/>'],['s','<polygon points="50,14 88,82 12,82"/>'],['s','<polygon points="50,10 90,50 50,90 10,50"/>'],['s','<path d="M40 12h20v28h28v20H60v28H40V60H12V40h28z"/>'],['s','<polygon points="30,12 70,12 90,50 70,88 30,88 10,50"/>'],
+ ['f','<path d="M50 6a44 44 0 1 1 0 88a44 44 0 1 1 0-88zm0 22a22 22 0 1 0 0 44a22 22 0 1 0 0-44z" fill-rule="evenodd"/>'],['f','<polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38"/>'],['f','<path d="M50 8L92 50L50 92L8 50z M50 30L30 50L50 70L70 50z" fill-rule="evenodd"/>'],['f','<path d="M20 10h60l-30 40l30 40H20l30-40z"/>'],['f','<path d="M50 8a42 42 0 0 1 0 84a21 21 0 0 1 0-42a21 21 0 0 0 0-42z"/>'],['f','<path d="M10 40h30V10h20v30h30v20H60v30H40V60H10z M44 44v12h12V44z" fill-rule="evenodd"/>']];
+const COL=['#111111','#e00000','#1d4fd8','#0a8a3a'];
+const POOL={pos:9,let:LET.length,num:NUM.length,shape:SH.length};
+const TNAME={sym:'Symbole',pos:'Position',let:'Buchstaben',num:'Zahlen',shape:'Formen'};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('nb-set2')||'{}'))}catch(e){S={...DEF}}
+const save=()=>{try{localStorage.setItem('nb-set2',JSON.stringify(S))}catch(e){}};
+const pairs=['n','dec','show','len','pm','lure','nc'];
+function sync(){for(const k of pairs){$(k).value=S[k];$(k+'N').value=S[k]}$('type').value=S.type;$('mode').value=S.mode;$('adv').checked=S.adv;$('fbk').checked=S.fbk;$('auto').checked=S.auto;
+ $('sN').textContent=S.n+'-back';
+ $('modeNote').textContent=S.mode==='yn'?'Tasten: J = Ja (identisch), F = Nein. Identisch heisst gleiche Form und gleiche Farbe. Die ersten '+S.n+' Reize musst du dir nur merken.':'Taste J oder Knopf „Gleich“ nur drücken, wenn der Reiz gleich ist wie vor '+S.n+' Schritten. Sonst nichts tun.';
+ $('no').hidden=S.mode==='go';
+ for(const k of ['lure','nc']){$(k).closest('.f').hidden=S.type!=='sym';$(k).closest('.f').previousElementSibling.hidden=S.type!=='sym'}
+ $('scope').classList.toggle('white',S.type==='sym');}
+for(const k of pairs){const set=v=>{const el=$(k);v=Math.min(+el.max,Math.max(+el.min,+v||+el.min));S[k]=v;save();sync()};
+ $(k).addEventListener('input',e=>set(e.target.value));$(k+'N').addEventListener('change',e=>set(e.target.value))}
+$('type').onchange=e=>{S.type=e.target.value;save();sync()};$('mode').onchange=e=>{S.mode=e.target.value;save();sync()};
+for(const k of ['adv','fbk','auto'])$(k).onchange=e=>{S[k]=e.target.checked;save()};
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}">${p.k}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b||run)return;const p=PRESETS[b.dataset.i];Object.assign(S,{n:p.n,dec:p.dec,show:p.show,len:p.len,pm:p.pm});save();sync()};
+
+function render(v){const view=$('view');
+ if(v==null){view.innerHTML=S.type==='pos'?'<div class="grid">'+'<div></div>'.repeat(9)+'</div>':'';return}
+ if(S.type==='pos')view.innerHTML='<div class="grid">'+Array.from({length:9},(_,i)=>`<div class="${i===v?'on':''}"></div>`).join('')+'</div>';
+ else if(S.type==='sym'){const sh=SY[Math.floor(v/4)],c=COL[v%4];view.innerHTML=`<div class="sym"><svg viewBox="0 0 100 100" ${sh[0]==='s'?`fill="none" stroke="${c}" stroke-width="9" stroke-linejoin="miter"`:`fill="${c}"`}>${sh[1]}</svg></div>`}
+ else if(S.type==='let')view.innerHTML=`<div class="sym">${LET[v]}</div>`;
+ else if(S.type==='num')view.innerHTML=`<div class="sym">${NUM[v]}</div>`;
+ else view.innerHTML=`<div class="sym"><svg viewBox="0 0 100 100" fill="currentColor">${SH[v]}</svg></div>`;}
+
+function rnd(){if(S.type==='sym')return Math.floor(Math.random()*SY.length)*4+Math.floor(Math.random()*S.nc);return Math.floor(Math.random()*POOL[S.type])}
+function makeSeq(){const n=S.n,total=n+S.len,seq=[],match=[];
+ const nm=Math.round(S.len*S.pm/100),flags=Array(S.len).fill(false).map((_,i)=>i<nm);
+ for(let i=flags.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[flags[i],flags[j]]=[flags[j],flags[i]]}
+ for(let i=0;i<total;i++){if(i<n){seq.push(rnd());match.push(null);continue}
+  const m=flags[i-n],p=seq[i-n];let v;if(m)v=p;
+  else if(S.type==='sym'&&S.nc>1&&Math.random()*100<S.lure){do{v=Math.floor(p/4)*4+Math.floor(Math.random()*S.nc)}while(v===p)}
+  else{do{v=rnd()}while(v===p||(S.type==='sym'&&Math.floor(v/4)===Math.floor(p/4)&&S.nc>1&&S.lure<100&&Math.random()<.7))}
+  seq.push(v);match.push(m)}
+ return{seq,match}}
+
+let run=null,tShow,tEnd,raf;
+function start(){if(run)return;const{seq,match}=makeSeq();
+ run={seq,match,i:-1,ok:0,hit:0,miss:0,fa:0,cr:0,slow:0,rts:[],answered:false,t0:0,cfg:{...S}};
+ $('res').hidden=true;$('start').disabled=true;$('stop').disabled=false;$('msg').textContent='';
+ for(const el of document.querySelectorAll('#presets button,main input,main select'))el.disabled=true;$('clr').disabled=false;
+ render(null);$('scope').classList.toggle('white',S.type==='sym');$('view').innerHTML=`<div class="rule">${S.n}-Back</div>`;setTimeout(()=>{render(null);setTimeout(next,500)},1800)}
+function next(){if(!run)return;run.i++;const r=run;
+ if(r.i>=r.seq.length)return finish();
+ r.answered=false;$('fb').textContent='';$('fb').className='fb';
+ const judged=r.match[r.i]!==null;
+ $('sI').textContent=Math.max(0,r.i-S.n+1)+' / '+S.len;
+ $('msg').textContent=judged?'':'Merken ('+(r.i+1)+' von '+S.n+')';
+ $('yes').disabled=!judged;$('no').disabled=!judged;
+ render(r.seq[r.i]);r.t0=performance.now();
+ const showMs=S.show*1000,decMs=judged?S.dec*1000:Math.max(showMs,900);
+ tShow=setTimeout(()=>render(null),Math.min(showMs,decMs));
+ tEnd=setTimeout(()=>timeout(),decMs);
+ cancelAnimationFrame(raf);const bar=$('bar');
+ const tick=()=>{const p=Math.min(1,(performance.now()-r.t0)/decMs);bar.style.width=(judged?100-p*100:0)+'%';if(p<1&&!r.answered)raf=requestAnimationFrame(tick)};tick()}
+function feedback(ok,txt){if(!S.fbk)return;const f=$('fb');f.textContent=txt;f.className='fb '+(ok?'ok':'bad')}
+function answer(saidSame){const r=run;if(!r||r.answered||r.match[r.i]===null)return;
+ r.answered=true;const rt=performance.now()-r.t0,m=r.match[r.i],ok=saidSame===m;r.rts.push(rt);
+ if(ok){r.ok++;m?r.hit++:r.cr++}else{m?r.miss++:r.fa++}
+ $('sOk').textContent=r.ok;feedback(ok,ok?'Richtig':'Falsch');
+ $('yes').disabled=$('no').disabled=true;
+ if(S.adv){clearTimeout(tEnd);clearTimeout(tShow);setTimeout(()=>{render(null);setTimeout(next,250)},S.fbk?350:120)}}
+function timeout(){const r=run;if(!r)return;clearTimeout(tShow);render(null);
+ if(r.match[r.i]!==null&&!r.answered){r.answered=true;const m=r.match[r.i];
+  if(S.mode==='go'){if(m){r.miss++;feedback(false,'Verpasst')}else{r.ok++;r.cr++}}
+  else{r.slow++;m?r.miss++:r.fa++;feedback(false,'Zu langsam')}
+  $('sOk').textContent=r.ok}
+ $('yes').disabled=$('no').disabled=true;setTimeout(next,S.fbk?450:250)}
+function stop(done){clearTimeout(tShow);clearTimeout(tEnd);cancelAnimationFrame(raf);
+ $('start').disabled=false;$('stop').disabled=true;$('yes').disabled=$('no').disabled=true;
+ for(const el of document.querySelectorAll('#presets button,main input,main select'))el.disabled=false;
+ if(!done){run=null;render(null);$('msg').textContent='Abgebrochen. Start drückt eine neue Runde.';$('bar').style.width='0'}}
+const f1=x=>x.toLocaleString('de-CH',{maximumFractionDigits:1});
+function finish(){const r=run;stop(true);run=null;$('bar').style.width='0';
+ const pct=Math.round(r.ok/S.len*100),rt=r.rts.length?Math.round(r.rts.reduce((a,b)=>a+b,0)/r.rts.length):null;
+ const nM=r.hit+r.miss,nN=r.cr+r.fa;
+ let tip='';
+ if(S.auto){const c=r.cfg;
+  if(pct>=85){if(c.dec>1.2)S.dec=Math.round(Math.max(0.5,c.dec*0.85)*10)/10;else if(S.n<6){S.n=c.n+1;S.dec=Math.min(10,c.dec+1.5)}
+   tip='Sehr gut. Nächste Runde etwas schwerer: '+S.n+'-back mit '+f1(S.dec)+' s.'}
+  else if(pct<60){if(c.dec<6)S.dec=Math.round(Math.min(10,c.dec*1.25)*10)/10;else if(c.n>1)S.n=c.n-1;
+   tip='Nächste Runde etwas leichter: '+S.n+'-back mit '+f1(S.dec)+' s.'}
+  else tip='Gute Stufe. Die nächste Runde bleibt gleich.';save();sync()}
+ else tip=pct>=85?'Über 85 %: Zeit verkürzen oder N erhöhen.':pct<60?'Unter 60 %: mehr Zeit geben oder N senken.':'Gute Übungsstufe, hier weiter trainieren.';
+ $('res').hidden=false;
+ $('res').innerHTML=`<h2>Ergebnis</h2><div class="big">${pct} % richtig</div>
+ <p>${r.cfg.n}-back, ${TNAME[r.cfg.type]}, ${f1(r.cfg.dec)} s Entscheidungszeit, ${S.len} Entscheidungen. ${tip}</p>
+ <div class="kpis"><div><b>${r.hit} / ${nM}</b><span>„gleich“ erkannt</span></div><div><b>${r.cr} / ${nN}</b><span>„nicht gleich“ erkannt</span></div>
+ <div><b>${r.fa}</b><span>falscher Alarm</span></div><div><b>${r.miss}</b><span>verpasst</span></div>
+ ${r.cfg.mode==='yn'?`<div><b>${r.slow}</b><span>zu langsam</span></div>`:''}<div><b>${rt==null?'–':f1(rt/1000)+' s'}</b><span>Ø Reaktionszeit</span></div></div>`;
+ addHist({d:Date.now(),n:r.cfg.n,t:r.cfg.type,dec:r.cfg.dec,show:r.cfg.show,len:S.len,pct,rt});
+ $('msg').textContent='Runde fertig. Leertaste für die nächste.';$('res').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function loadH(){try{return JSON.parse(localStorage.getItem('nb-hist')||'[]')}catch(e){return[]}}
+function addHist(h){const a=loadH();a.unshift(h);try{localStorage.setItem('nb-hist',JSON.stringify(a.slice(0,200)))}catch(e){}showH()}
+function showH(){const a=loadH();
+ $('hist').innerHTML=a.slice(0,30).map(h=>`<tr><td>${new Date(h.d).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${+h.n}-back</td><td>${TNAME[h.t]||''}</td><td class="n">${f1(+h.dec)} s</td><td class="n">${f1(+h.show)} s</td><td class="n">${+h.pct} %</td><td class="n">${h.rt==null?'–':f1(h.rt/1000)+' s'}</td></tr>`).join('');
+ $('histNote').textContent=a.length?'Gespeichert nur in diesem Browser.':'Noch keine Runden. Deine Ergebnisse erscheinen hier.'}
+$('clr').onclick=()=>{try{localStorage.removeItem('nb-hist')}catch(e){}showH()};
+$('start').onclick=start;$('stop').onclick=()=>stop(false);
+$('yes').onclick=()=>answer(true);$('no').onclick=()=>answer(false);
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select')&&e.key!==' ')return;
+ const k=e.key.toLowerCase();
+ if(k==='j'){e.preventDefault();answer(true)}
+ else if(k==='f'&&S.mode==='yn'){e.preventDefault();answer(false)}
+ else if(e.key===' '&&!run){e.preventDefault();start()}
+ else if(e.key==='Escape'&&run)stop(false)});
+sync();render(null);showH();
+}
+</script>
+</body>
+</html>

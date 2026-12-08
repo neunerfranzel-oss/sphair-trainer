@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SPHAIR Trainer</title>
+<meta name="claude:search" content="Eine Übungs-App mit zwei Trainern für Pilotentests: ein Würfel-Kipptrainer, bei dem eine Stimme Kippanweisungen gibt und man die Endlage des Kreuzes wählt, und ein N-back-Trainer mit farbigen Symbolen. Oben wechselt man zwischen den Trainern; alle Einstellungen sind frei wählbar. Für Handy und Computer gebaut.">
+<meta name="theme-color" content="#15171b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SPHAIR">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* VOICE: knapp, ruhig, wie ein Cockpit-Umschalter
+   IDEA: Wahlschalter zwischen zwei Prüfgeräten
+   PICTURE: der jeweilige Trainer füllt den ganzen Bildschirm
+   COLOUR and TYPE: Tinte und Weiss, Schweizer Rot als Akzent; Systemschrift
+   LAYOUT: schmale Leiste oben, darunter Menü oder Trainer, auf dem Handy volle Breite */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0f1115);--card:light-dark(#fff,#181b21);--ink:light-dark(#15171b,#eceef2);--mute:light-dark(#5d636d,#9aa1ad);--line:light-dark(#d9dce1,#2b3038);--red:#d52b1e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) max(env(safe-area-inset-right),12px) 8px max(env(safe-area-inset-left),12px);background:#15171b;color:#fff;flex:none}
+.bar img{width:30px;height:30px;border-radius:7px}
+.bar b{font-size:17px;margin-right:auto;white-space:nowrap}
+.tabs{display:flex;gap:6px}
+button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tabs button{background:transparent;color:#fff;border-color:#3a3f48}
+.tabs button[aria-pressed=true]{background:#fff;color:#15171b;border-color:#fff}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#menu{flex:1;overflow:auto;padding:clamp(20px,5vw,56px) max(4vw,16px) calc(env(safe-area-inset-bottom) + 24px)}
+#menu h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 24px;max-width:66ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;max-width:900px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;padding:20px;border-radius:14px;min-height:150px;border-width:2px}
+.tile:hover{border-color:var(--red)}
+.tile strong{font-size:24px;line-height:1.1}
+.tile span{font-weight:400;color:var(--mute)}
+.note{max-width:900px;margin-top:22px;font-size:14px;color:var(--mute)}
+.warn{color:var(--red);font-weight:600}
+iframe{flex:1;width:100%;border:0;display:none;background:var(--bg)}
+@media(max-width:480px){.bar b{display:none}.tabs{flex:1}.tabs button{flex:1;padding:6px 8px;font-size:15px}}
+</style>
+</head>
+<body>
+<div class="bar"><img src="icon.svg" alt=""><b>SPHAIR Trainer</b>
+<div class="tabs"><button id="bMenu" aria-pressed="true">Menü</button><button id="bROT" aria-pressed="false">ROT</button><button id="bVMC" aria-pressed="false">VMC</button></div>
+</div>
+<section id="menu">
+<h1>SPHAIR Trainer</h1>
+<p class="sub">Beide Übungen in einer App. Einstellungen und Verlauf bleiben auf diesem Gerät gespeichert.</p>
+<div class="tiles">
+<button class="tile" data-go="ROT"><strong>ROT · Würfel-Kipptrainer</strong><span>Stimme nennt Ausgangslage und Kippanweisungen, du tippst die Endposition. Länge, Sprechtempo, Pausen und Antwortzeit einstellbar.</span></button>
+<button class="tile" data-go="VMC"><strong>VMC · N-back Trainer</strong><span>Symbole nacheinander, bei jedem entscheiden: gleich wie vor N Schritten? Regel, Entscheidungszeit, Anzeigedauer und Fallen einstellbar.</span></button>
+</div>
+<p class="note" id="voiceNote">Stimme wird geprüft …</p>
+<p class="note">Auf dem iPhone: Stummschalter aus und Lautstärke hoch, sonst bleibt die Stimme bei ROT still.</p>
+</section>
+<iframe id="fROT" title="ROT Würfel-Kipptrainer"></iframe>
+<iframe id="fVMC" title="VMC N-back Trainer"></iframe>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SRC={ROT:'rot.html',VMC:'vmc.html'};
+const syn=window.speechSynthesis;
+function show(name){
+  try{syn&&syn.cancel()}catch(e){}
+  for(const k of ['ROT','VMC']){const f=$('f'+k);
+    if(k===name){f.src=SRC[k];f.style.display='block'}
+    else{f.style.display='none';f.src='about:blank'}}
+  $('menu').style.display=name==='Menu'?'block':'none';
+  for(const k of ['Menu','ROT','VMC'])$('b'+k).setAttribute('aria-pressed',String(k===name));
+}
+$('bMenu').onclick=()=>show('Menu');$('bROT').onclick=()=>show('ROT');$('bVMC').onclick=()=>show('VMC');
+for(const t of document.querySelectorAll('.tile'))t.onclick=()=>show(t.dataset.go);
+function checkVoices(){
+  const n=$('voiceNote');
+  if(!syn){n.innerHTML='<span class="warn">Dieser Browser hat keine Sprachausgabe.</span> ROT braucht eine Stimme.';return}
+  const v=syn.getVoices(),de=v.filter(x=>/^de/i.test(x.lang));
+  if(!v.length){n.textContent='Stimmen werden geladen. Falls ROT stumm bleibt: in den Geräte-Einstellungen eine deutsche Sprachausgabe installieren.';return}
+  n.innerHTML=de.length?'Deutsche Stimme gefunden: '+de.slice(0,3).map(x=>x.name.replace(/[<>&]/g,'')).join(', ')+'.':'<span class="warn">Keine deutsche Stimme gefunden.</span> In den Geräte-Einstellungen eine deutsche Sprachausgabe hinzufügen.';
+}
+if(syn){syn.onvoiceschanged=checkVoices;setTimeout(checkVoices,300);setTimeout(checkVoices,1500)}else checkVoices();
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Würfel-Kipptrainer</title>
+<meta name="claude:search" content="Ein Trainer für räumliches Vorstellungsvermögen: Eine Stimme nennt die Ausgangslage eines Würfels mit Kreuz und danach Kippanweisungen (vor, hinten, rechts, links). Am Ende wählt man, wo das Kreuz liegt. Anzahl Aufgaben, Anweisungen, Sprechtempo und Pausen sind frei einstellbar.">
+
+
+<style>
+/* VOICE: ruhig, präzise, wie ein Cockpit-Checklistenblatt
+   IDEA: Bedienpanel eines Prüfsimulators
+   PICTURE: der Würfel mit rotem Kreuz, gross, und sechs Würfel als Antworttasten
+   COLOUR and TYPE: weiss / Tinte, Schweizer Rot nur fürs Kreuz und die Hauptaktion; Barlow
+   LAYOUT: Einstellungen links, Übungsfläche rechts; unter 760px gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0f1115);--card:light-dark(#fff,#181b21);--ink:light-dark(#15171b,#eceef2);--mute:light-dark(#5d636d,#9aa1ad);--line:light-dark(#d9dce1,#2b3038);--red:#d52b1e;--ok:light-dark(#11795a,#3fc79a);--hid:light-dark(#b9bdc4,#4a505a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 20px;max-width:70ch}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:700;font-size:17px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center;margin:8px 0}
+.row label{font-size:15px}.row small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+input[type=number],select{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.chk{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:15px;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:8px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.go{background:var(--red);border-color:var(--red);color:#fff;font-size:18px;padding:12px 28px}
+.stage{min-height:520px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:15px}
+.big{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:20px 0}
+.word{font-size:clamp(34px,7vw,64px);font-weight:700;letter-spacing:.02em;min-height:1.2em}
+.hint{color:var(--mute);font-size:16px;max-width:52ch}
+.cube{width:min(240px,50vw);height:auto}
+.answers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;width:100%}
+@media(max-width:560px){.answers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ans{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px}
+.ans svg{width:100%;max-width:90px;height:auto}
+.ans span{font-size:15px}.ans kbd{font:13px Barlow;color:var(--mute)}
+.ans.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}.ans.wrong{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}
+.res{font-size:22px;font-weight:700}.res.ok{color:var(--ok)}.res.no{color:var(--red)}
+.path{font-size:15px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;width:100%}.bar i{display:block;height:100%;background:var(--red);width:0}
+table{border-collapse:collapse;width:100%;max-width:520px;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.word{transition:opacity .15s}}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(pointer:coarse){.note,.ans kbd{display:none}}@media(max-width:600px){.sub{display:none}h1{font-size:26px;margin-bottom:10px}.wrap{padding-top:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Würfel-Kipptrainer</h1>
+<p class="sub">Stell dir den Würfel mit dem Kreuz vor, hör die Kippanweisungen und tippe am Ende auf die Endposition. Tempo, Pausen und Länge stellst du links selbst ein.</p>
+<div class="grid">
+<form class="card" id="cfg" autocomplete="off">
+<fieldset><legend>Länge</legend>
+<div class="row"><label for="tasks">Aufgaben pro Durchgang</label><input type="number" id="tasks" min="1" max="200" value="15"></div>
+<div class="row"><label for="kmin">Anweisungen pro Aufgabe, min.</label><input type="number" id="kmin" min="1" max="30" value="3"></div>
+<div class="row"><label for="kmax">Anweisungen pro Aufgabe, max.</label><input type="number" id="kmax" min="1" max="30" value="6"></div>
+</fieldset>
+<fieldset><legend>Geschwindigkeit</legend>
+<div class="row"><label for="r0">Sprechtempo am Anfang<small>1 = normal, 2 = doppelt</small></label><input type="number" id="r0" min="0.5" max="3" step="0.1" value="1.2"></div>
+<div class="row"><label for="r1">Sprechtempo am Ende</label><input type="number" id="r1" min="0.5" max="3" step="0.1" value="1.8"></div>
+<div class="row"><label for="p0">Pause zwischen Anweisungen am Anfang<small>Sekunden</small></label><input type="number" id="p0" min="0" max="10" step="0.1" value="1.5"></div>
+<div class="row"><label for="p1">Pause am Ende<small>Sekunden</small></label><input type="number" id="p1" min="0" max="10" step="0.1" value="0.4"></div>
+<div class="row"><label for="ramp">Steigerung erreicht Endtempo nach Aufgabe</label><input type="number" id="ramp" min="1" max="200" value="5"></div>
+<div class="row"><label for="tlim">Antwortzeit<small>Sekunden, 0 = unbegrenzt</small></label><input type="number" id="tlim" min="0" max="60" step="0.5" value="5"></div>
+</fieldset>
+<fieldset><legend>Hilfen</legend>
+<label class="chk"><input type="checkbox" id="showStart" checked> Ausgangslage als Würfel anzeigen</label>
+<label class="chk"><input type="checkbox" id="showCmd"> Anweisungen als Text mitlesen</label>
+<label class="chk"><input type="checkbox" id="auto" checked> Nächste Aufgabe automatisch starten</label>
+<div class="row"><label for="voice">Stimme</label><select id="voice"></select></div>
+<button type="button" id="test">Stimme testen</button>
+</fieldset>
+<p class="note">Tasten: 1 Vorn, 2 Hinten, 3 Links, 4 Rechts, 5 Oben, 6 Unten. Leertaste startet. Einstellungen werden in diesem Browser gespeichert.</p>
+</form>
+<section class="card stage" id="stage" aria-live="polite"></section>
+</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const POS=['v','h','l','r','o','u'];
+const NAME={v:'vorn',h:'hinten',l:'links',r:'rechts',o:'oben',u:'unten'};
+const CMD={vor:{o:'v',v:'u',u:'h',h:'o'},hinten:{o:'h',h:'u',u:'v',v:'o'},rechts:{o:'r',r:'u',u:'l',l:'o'},links:{o:'l',l:'u',u:'r',r:'o'}};
+const CMDS=Object.keys(CMD);
+const tip=(p,c)=>CMD[c][p]||p;
+const F=[[10,30],[60,30],[60,80],[10,80]],B=[[30,10],[80,10],[80,60],[30,60]];
+const FACE={v:F,h:B,l:[B[0],F[0],F[3],B[3]],r:[F[1],B[1],B[2],F[2]],o:[B[0],B[1],F[1],F[0]],u:[F[3],F[2],B[2],B[3]]};
+const ln=(a,b,c,w)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+function cube(p){
+  let s='<svg viewBox="0 0 90 90" aria-hidden="true">';
+  s+=ln(B[3],B[0],'var(--hid)',2.5)+ln(B[3],B[2],'var(--hid)',2.5)+ln(B[3],F[3],'var(--hid)',2.5);
+  if(p){const q=FACE[p],c=[q.reduce((a,x)=>a+x[0],0)/4,q.reduce((a,x)=>a+x[1],0)/4],k=.22;
+    const ins=x=>[x[0]+(c[0]-x[0])*k,x[1]+(c[1]-x[1])*k];
+    s+=ln(ins(q[0]),ins(q[2]),'var(--red)',5)+ln(ins(q[1]),ins(q[3]),'var(--red)',5);}
+  const K='currentColor';
+  s+=ln(F[0],F[1],K,3)+ln(F[1],F[2],K,3)+ln(F[2],F[3],K,3)+ln(F[3],F[0],K,3)+ln(B[0],B[1],K,3)+ln(B[1],B[2],K,3)+ln(F[0],B[0],K,3)+ln(F[1],B[1],K,3)+ln(F[2],B[2],K,3);
+  return s+'</svg>';
+}
+const IDS=['tasks','kmin','kmax','r0','r1','p0','p1','ramp','tlim','showStart','showCmd','auto'];
+const KEY='wuerfel-kipp-v1';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const i of IDS)if(i in s){const e=$(i);e.type==='checkbox'?e.checked=s[i]:e.value=s[i]}}catch(e){}
+function save(){const s={};for(const i of IDS){const e=$(i);s[i]=e.type==='checkbox'?e.checked:e.value}try{localStorage.setItem(KEY,JSON.stringify(s));localStorage.setItem(KEY+'-voice',$('voice').value)}catch(e){}}
+$('cfg').addEventListener('change',save);
+$('cfg').addEventListener('submit',e=>e.preventDefault());
+const num=(i,d)=>{const v=parseFloat($(i).value);return isFinite(v)?v:d};
+const syn=window.speechSynthesis;let voices=[];
+function loadVoices(){if(!syn)return;voices=syn.getVoices();const de=voices.filter(v=>/^de/i.test(v.lang));const list=de.length?de:voices;let want='';try{want=localStorage.getItem(KEY+'-voice')||''}catch(e){}
+  $('voice').innerHTML=list.map((v,i)=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option value="">Keine Stimme gefunden</option>';
+  if(want&&list.some(v=>v.voiceURI===want))$('voice').value=want;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if(syn){loadVoices();syn.onvoiceschanged=loadVoices}
+function say(text,rate){return new Promise(res=>{if(!syn){setTimeout(res,600/rate);return}
+  const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=Math.min(3,Math.max(.5,rate));const v=voices.find(x=>x.voiceURI===$('voice').value);if(v)u.voice=v;
+  let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,4000);syn.speak(u);});}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+$('test').addEventListener('click',()=>{syn&&syn.cancel();say('Ausgangslage oben. Vor. Links. Hinten.',num('r0',1))});
+
+const st=$('stage');let run=null;
+function idle(){st.innerHTML=`<div class="big">${cube('o').replace('<svg','<svg class="cube"')}<div class="hint">Drücke Start oder die Leertaste. Die Stimme nennt zuerst die Ausgangslage, danach die Kippanweisungen.</div><button class="go" id="start">Start</button></div>`;$('start').onclick=start;}
+function lerp(a,b,t){return a+(b-a)*t}
+async function start(){
+  save();syn&&syn.cancel();
+  try{if(syn){const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}}catch(e){}
+  const n=Math.max(1,Math.round(num('tasks',15))),kmin=Math.max(1,Math.round(num('kmin',3))),kmax=Math.max(kmin,Math.round(num('kmax',6)));
+  run={id:Math.random(),n,kmin,kmax,i:0,log:[]};next(run.id);
+}
+function stop(){syn&&syn.cancel();run=null;idle()}
+async function next(id){
+  if(!run||run.id!==id)return;
+  if(run.i>=run.n){summary();return}
+  const t=run.n>1?Math.min(1,run.i/Math.max(1,num('ramp',5)-1)):0;
+  const rate=lerp(num('r0',1.2),num('r1',1.8),t),pause=lerp(num('p0',1.5),num('p1',.4),t)*1000;
+  const k=run.kmin+Math.floor(Math.random()*(run.kmax-run.kmin+1));
+  const startP=POS[Math.floor(Math.random()*6)];const cmds=[];let p=startP;const path=[startP];
+  for(let j=0;j<k;j++){const c=CMDS[Math.floor(Math.random()*4)];cmds.push(c);p=tip(p,c);path.push(p)}
+  const task={startP,cmds,path,end:p,rate,pause};run.i++;
+  st.innerHTML=`<div class="top"><span>Aufgabe ${run.i} von ${run.n} · ${k} Anweisungen</span><span>Tempo ${rate.toFixed(1)} · Pause ${(pause/1000).toFixed(1)} s</span></div>
+  <div class="bar"><i style="width:${(run.i-1)/run.n*100}%"></i></div>
+  <div class="big"><div class="hint">Ausgangslage</div>${$('showStart').checked?cube(startP).replace('<svg','<svg class="cube"'):''}<div class="word" id="w">${$('showStart').checked?NAME[startP].toUpperCase():''}</div><div class="hint" id="cnt"></div></div>
+  <div class="btns"><button id="stop">Abbrechen</button></div>`;
+  $('stop').onclick=stop;
+  await wait(400);if(!run||run.id!==id)return;
+  await say('Ausgangslage '+NAME[startP],rate);if(!run||run.id!==id)return;
+  await wait(pause);
+  for(let j=0;j<cmds.length;j++){
+    if(!run||run.id!==id)return;
+    const w=$('w');if(w)w.textContent=$('showCmd').checked?cmds[j].toUpperCase():'•'.repeat(j+1);
+    await say(cmds[j],rate);
+    if(j<cmds.length-1)await wait(pause);
+  }
+  if(!run||run.id!==id)return;
+  ask(task,id);
+}
+function ask(task,id){
+  const tl=num('tlim',5);
+  st.innerHTML=`<div class="top"><span>Aufgabe ${run.i} von ${run.n}</span><span id="tl"></span></div>
+  <div class="bar"><i id="tb" style="width:100%"></i></div>
+  <div class="big"><div class="word" style="font-size:clamp(24px,4vw,34px)">Wo ist das Kreuz?</div>
+  <div class="answers">${POS.map((p,i)=>`<button class="ans" data-p="${p}">${cube(p)}<span>${NAME[p].toUpperCase()}</span><kbd>${i+1}</kbd></button>`).join('')}</div>
+  <div id="fb"></div></div>`;
+  const t0=performance.now();let done=false,timer=null,raf=null;
+  const finish=pick=>{if(done)return;done=true;clearTimeout(timer);cancelAnimationFrame(raf);run.answer=null;
+    const ms=performance.now()-t0,ok=pick===task.end;run.log.push({k:task.cmds.length,ok,ms,pick});
+    for(const b of st.querySelectorAll('.ans')){b.disabled=true;if(b.dataset.p===task.end)b.classList.add('right');else if(b.dataset.p===pick)b.classList.add('wrong')}
+    const steps=task.cmds.map((c,i)=>`<b>${c}</b> → ${NAME[task.path[i+1]]}`).join(' · ');
+    $('fb').innerHTML=`<div class="res ${ok?'ok':'no'}">${ok?'Richtig':pick?'Falsch':'Zeit abgelaufen'} · ${(ms/1000).toFixed(1)} s</div><p class="path">Start ${NAME[task.startP]} · ${steps}</p><div class="btns">${$('auto').checked?'':'<button class="go" id="nx">Weiter</button>'}<button id="stop">Abbrechen</button></div>`;
+    $('stop').onclick=stop;
+    if($('auto').checked)setTimeout(()=>next(id),ok?1200:3500);else{$('nx').onclick=()=>next(id);$('nx').focus()}};
+  run.answer=finish;
+  for(const b of st.querySelectorAll('.ans'))b.onclick=()=>finish(b.dataset.p);
+  if(tl>0){timer=setTimeout(()=>finish(null),tl*1000);const tick=()=>{const left=Math.max(0,tl-(performance.now()-t0)/1000);const tb=$('tb');if(tb)tb.style.width=left/tl*100+'%';const e=$('tl');if(e)e.textContent=left.toFixed(1)+' s';if(left>0&&!done)raf=requestAnimationFrame(tick)};tick();}
+  else{$('tb').style.width='0'}
+}
+function summary(){
+  const L=run.log,ok=L.filter(x=>x.ok).length,avg=L.length?L.reduce((a,x)=>a+x.ms,0)/L.length/1000:0;
+  const by={};for(const x of L){(by[x.k]=by[x.k]||{n:0,ok:0}).n++;if(x.ok)by[x.k].ok++}
+  st.innerHTML=`<div class="big"><div class="word">${ok} von ${L.length}</div><div class="hint">${Math.round(ok/L.length*100)} % richtig · Ø Antwortzeit ${avg.toFixed(1)} s</div>
+  <table><thead><tr><th>Anweisungen</th><th class="n">Aufgaben</th><th class="n">Richtig</th></tr></thead><tbody>${Object.keys(by).sort((a,b)=>a-b).map(k=>`<tr><td>${k}</td><td class="n">${by[k].n}</td><td class="n">${by[k].ok}</td></tr>`).join('')}</tbody></table>
+  <div class="btns"><button class="go" id="again">Nochmals</button></div></div>`;
+  $('again').onclick=start;run=null;
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(run&&run.answer&&/^[1-6]$/.test(e.key)){e.preventDefault();run.answer(POS[+e.key-1]);return}
+  if(e.key===' '&&!run){e.preventDefault();start()}
+});
+idle();
+}
+</script>
+</body>
+</html>
