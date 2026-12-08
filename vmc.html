@@ -137,6 +137,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <button id="clr">Verlauf löschen</button>
 </section>
 </main>
+<script src="log.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -247,7 +248,7 @@ function finish(){const r=run;stop(true);run=null;$('bar').style.width='0';
  addHist({d:Date.now(),n:r.cfg.n,t:r.cfg.type,dec:r.cfg.dec,show:r.cfg.show,len:S.len,pct,rt});
  $('msg').textContent='Runde fertig. Leertaste für die nächste.';$('res').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function loadH(){try{return JSON.parse(localStorage.getItem('nb-hist')||'[]')}catch(e){return[]}}
-function addHist(h){const a=loadH();a.unshift(h);try{localStorage.setItem('nb-hist',JSON.stringify(a.slice(0,200)))}catch(e){}showH()}
+function addHist(h){try{window.SphairLog&&SphairLog.add('VMC',{pct:h.pct,lvl:h.n,n:h.len,rt:h.rt,info:h.n+'-back'})}catch(e){}const a=loadH();a.unshift(h);try{localStorage.setItem('nb-hist',JSON.stringify(a.slice(0,200)))}catch(e){}showH()}
 function showH(){const a=loadH();
  $('hist').innerHTML=a.slice(0,30).map(h=>`<tr><td>${new Date(h.d).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${+h.n}-back</td><td>${TNAME[h.t]||''}</td><td class="n">${f1(+h.dec)} s</td><td class="n">${f1(+h.show)} s</td><td class="n">${+h.pct} %</td><td class="n">${h.rt==null?'–':f1(h.rt/1000)+' s'}</td></tr>`).join('');
  $('histNote').textContent=a.length?'Gespeichert nur in diesem Browser.':'Noch keine Runden. Deine Ergebnisse erscheinen hier.'}

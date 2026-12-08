@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OWT · Instrumente ablesen</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.panel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(100%,430px);aspect-ratio:1/1;background:#fff;padding:8px;border-radius:8px}
+.panel svg{width:100%;height:100%;display:block}
+.panel .crit{outline:4px solid var(--red);outline-offset:1px;border-radius:6px}
+.pad button.ns{font-size:14px;line-height:1.1}
+.vals{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header><h1>OWT · Instrumente ablesen</h1><p>Zuerst kommt das kritische Merkmal, dann für kurze Zeit 9 Instrumente. Lies nur die kritischen ab, zeilenweise von links nach rechts, und tippe die Werte danach der Reihe nach ein. Skala 1 bis 8 im Uhrzeigersinn, pro Aufgabe gedreht, nur teilweise beschriftet.</p></header>
+<main>
+<section class="card">
+  <div class="status"><span>Level <b id="sLvl">1</b></span><span>Anzeige <b id="sExp">–</b></span><span>Aufgabe <b id="sNum">–</b></span><span>Werte richtig <b id="sOk">0</b></span></div>
+  <div class="stage" id="stage"></div>
+  <div class="row" style="margin-top:12px;justify-content:center"><button id="stop">Abbrechen</button></div>
+</section>
+<section class="card">
+  <h2>Einstellungen</h2>
+  <label>Level <span class="hint">Level bestimmt die Anzeigedauer</span></label>
+  <div class="lvl" id="lvls"></div>
+  <p class="hint" id="lvlTxt"></p>
+  <label class="chk"><input type="checkbox" id="auto" checked> Level automatisch anpassen (ab 85 % hoch, unter 55 % runter)</label>
+  <label class="chk"><input type="checkbox" id="own"> Eigene Anzeigedauer statt Level</label>
+  <div class="f"><input type="range" id="exp" min="0.4" max="5" step="0.1" value="2"><output id="expO"></output></div>
+  <label for="cue">Hinweis „kritisch“ sichtbar (s)</label>
+  <div class="f"><input type="range" id="cue" min="0.8" max="4" step="0.2" value="2"><output id="cueO"></output></div>
+  <label>Anzahl kritische Instrumente</label>
+  <div class="row"><select id="cmin" style="width:auto"><option>1</option><option selected>2</option><option>3</option><option>4</option></select> bis <select id="cmax" style="width:auto"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select></div>
+  <label for="lab">Beschriftete Skalenwerte pro Instrument</label>
+  <select id="lab"><option value="2">2 (schwer)</option><option value="3" selected>3</option><option value="4">4</option><option value="8">alle 8 (Einstieg)</option></select>
+  <label for="cnt">Aufgaben pro Durchgang</label>
+  <select id="cnt"><option>10</option><option selected>20</option><option>30</option></select>
+  <label class="chk"><input type="checkbox" id="fb" checked> Lösung nach jeder Aufgabe zeigen</label>
+  <p class="hint">Tastatur: 1–8 für Werte, 0 oder N für „nicht gesehen“, Leertaste für Start/Weiter.</p>
+</section>
+<section class="card wide" id="res" hidden></section>
+</main>
+<script src="log.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const MOD='OWT',KEY='owt-set',EXP=[0,3.0,2.5,2.0,1.6,1.3,1.0,0.8],MAXL=7;
+const IDS=['auto','own','exp','cue','cmin','cmax','lab','cnt','fb'];
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const i of IDS)if(i in s){const e=$(i);e.type==='checkbox'?e.checked=s[i]:e.value=s[i]}}catch(e){}
+function save(){const s={};for(const i of IDS){const e=$(i);s[i]=e.type==='checkbox'?e.checked:e.value}try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+for(const i of IDS)$(i).addEventListener('change',()=>{save();drawL()});
+const f1=x=>(+x).toFixed(1).replace('.',',')+' s';
+const outs=()=>{$('expO').textContent=f1($('exp').value);$('cueO').textContent=f1($('cue').value)};$('exp').oninput=outs;$('cue').oninput=outs;outs();
+let lvl=Math.min(SphairLog.level(MOD),MAXL);
+const expTime=()=>$('own').checked?+$('exp').value:EXP[lvl];
+function drawL(){$('lvls').innerHTML='';for(let i=1;i<=MAXL;i++){const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-pressed',String(i===lvl));b.onclick=()=>{lvl=i;SphairLog.setLevel(MOD,i);drawL()};$('lvls').appendChild(b)}
+  $('lvlTxt').textContent='Level '+lvl+': Instrumente '+f1(EXP[lvl])+' sichtbar.'+($('own').checked?' (Zurzeit eigene Dauer: '+f1($('exp').value)+')':'');$('sLvl').textContent=lvl;$('sExp').textContent=f1(expTime())}
+drawL();
+
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const FEAT={black:'SCHWARZE INSTRUMENTE',white:'WEISSE INSTRUMENTE',round:'RUNDE INSTRUMENTE',square:'ECKIGE INSTRUMENTE'};
+const isCrit=(ins,f)=>f==='black'?ins.black:f==='white'?!ins.black:f==='round'?ins.round:!ins.round;
+function makeTask(){
+  const cmin=+$('cmin').value,cmax=Math.max(cmin,+$('cmax').value),nl=+$('lab').value;
+  const feat=['black','white','round','square'][R(0,3)],off=R(0,7);
+  let ins;
+  for(let tries=0;tries<200;tries++){
+    ins=Array.from({length:9},()=>({black:Math.random()<.5,round:Math.random()<.5,v:R(1,8)}));
+    const c=ins.filter(x=>isCrit(x,feat)).length;if(c>=cmin&&c<=cmax)break}
+  for(const x of ins)x.labels=nl>=8?[0,1,2,3,4,5,6,7]:shuffle([0,1,2,3,4,5,6,7]).slice(0,nl);
+  return{feat,off,ins,crit:ins.map((x,i)=>isCrit(x,feat)?i:-1).filter(i=>i>=0)};
+}
+function svg(x,off){
+  const fg=x.black?'#fff':'#111',bg=x.black?'#111':'#fff';
+  const body=x.round?`<circle cx="50" cy="50" r="46" fill="${bg}" stroke="#111" stroke-width="3"/>`:`<rect x="4" y="4" width="92" height="92" fill="${bg}" stroke="#111" stroke-width="3"/>`;
+  let s=`<svg viewBox="0 0 100 100" aria-hidden="true">${body}`;
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,sx=Math.sin(a),cy=-Math.cos(a);
+    const r2=x.round?44:(i%2?58:44);const r1=x.round?35:(i%2?47:36);
+    s+=`<line x1="${50+sx*r1}" y1="${50+cy*r1}" x2="${50+sx*r2}" y2="${50+cy*r2}" stroke="${fg}" stroke-width="3.5"/>`;
+    if(x.labels.includes(i)){const rl=x.round?27:(i%2?34:29);s+=`<text x="${50+sx*rl}" y="${50+cy*rl+5}" font-size="14" font-weight="700" text-anchor="middle" fill="${fg}" font-family="Arial,sans-serif">${((i+off)%8)+1}</text>`}}
+  const vi=((x.v-1-off)%8+8)%8,a=vi*Math.PI/4;
+  s+=`<line x1="50" y1="50" x2="${50+Math.sin(a)*19}" y2="${50-Math.cos(a)*19}" stroke="${fg}" stroke-width="5.5" stroke-linecap="round"/><circle cx="50" cy="50" r="5" fill="${fg}"/></svg>`;
+  return s}
+const panel=(t,mark)=>`<div class="panel">${t.ins.map((x,i)=>`<div class="${mark&&t.crit.includes(i)?'crit':''}">${svg(x,t.off)}</div>`).join('')}</div>`;
+
+const st=$('stage');let run=null;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function idle(){st.innerHTML='<div class="msg">Bereit?</div><div class="hint">Start drücken oder Leertaste.</div><button class="primary" id="start">Start</button>';$('start').onclick=start}
+idle();
+async function start(){
+  save();$('res').hidden=true;const id=Symbol();
+  run={id,n:+$('cnt').value,lvl,exp:expTime(),log:[],vOk:0,vN:0};$('sOk').textContent='0';$('sExp').textContent=f1(run.exp);
+  for(let i=0;i<run.n;i++){if(!run||run.id!==id)return;$('sNum').textContent=(i+1)+' / '+run.n;await task(id,makeTask());}
+  if(run&&run.id===id)summary();
+}
+async function task(id,t){
+  const alive=()=>run&&run.id===id;
+  st.innerHTML='<div class="msg">Achtung, Aufgabe!</div>';await wait(900);if(!alive())return;
+  st.innerHTML=`<div class="msg">KRITISCH: ${FEAT[t.feat]}</div>`;await wait(+$('cue').value*1000);if(!alive())return;
+  st.innerHTML=panel(t,false);await wait(run.exp*1000);if(!alive())return;
+  st.innerHTML='<div style="height:40px"></div>';await wait(250);
+  const answers=[];
+  for(let k=0;k<t.crit.length;k++){if(!alive())return;
+    const v=await new Promise(res=>{
+      st.innerHTML=`<div class="msg">Was zeigte das ${k+1}. kritische Instrument?</div><div class="pad">${[1,2,3,4,5,6,7,8].map(n=>`<button data-v="${n}">${n}</button>`).join('')}<button class="ns" data-v="0">nicht gesehen</button></div>`;
+      for(const b of st.querySelectorAll('.pad button'))b.onclick=()=>{run.key=null;res(+b.dataset.v)};
+      run.key=c=>{if(/^[1-8]$/.test(c)){run.key=null;res(+c)}else if(c==='0'||c==='n'){run.key=null;res(0)}}});
+    answers.push(v)}
+  if(!alive())return;
+  const right=t.crit.map(i=>t.ins[i].v);let ok=0;right.forEach((r,i)=>{if(answers[i]===r)ok++});
+  run.vOk+=ok;run.vN+=right.length;run.log.push({ok,n:right.length,full:ok===right.length,feat:t.feat});$('sOk').textContent=run.vOk+' / '+run.vN;
+  if($('fb').checked){
+    st.innerHTML=`<div class="msg ${ok===right.length?'ok':'bad'}">${ok===right.length?'Alles richtig':ok+' von '+right.length+' richtig'}</div>${panel(t,true)}
+    <div class="vals">Richtig: ${right.join(' · ')}<br><span class="hint">Deine: ${answers.map(a=>a||'–').join(' · ')}</span></div><button class="primary" id="nx">Weiter ⏎</button>`;
+    await new Promise(res=>{$('nx').onclick=res;run.next=res;$('nx').focus()});run.next=null}
+  else await wait(500);
+}
+function summary(){
+  const pct=Math.round(run.vOk/run.vN*100),full=run.log.filter(x=>x.full).length;
+  let ad={text:''};if($('auto').checked&&!$('own').checked)ad=SphairLog.adapt(MOD,pct,MAXL);
+  SphairLog.add(MOD,{pct,lvl:run.lvl,n:run.log.length,info:f1(run.exp)});
+  const by={};for(const x of run.log){(by[x.feat]=by[x.feat]||{ok:0,n:0});by[x.feat].ok+=x.ok;by[x.feat].n+=x.n}
+  $('res').hidden=false;
+  $('res').innerHTML=`<h2>Ergebnis</h2><div class="kpis"><div><b>${pct} %</b><span>Werte richtig (${run.vOk} / ${run.vN})</span></div><div><b>${full} / ${run.log.length}</b><span>Aufgaben komplett richtig</span></div><div><b>${f1(run.exp)}</b><span>Anzeigedauer</span></div></div>
+  <p>${ad.text}</p><div class="scroll"><table><thead><tr><th>Merkmal</th><th class="n">Werte richtig</th></tr></thead><tbody>${Object.keys(by).map(k=>`<tr><td>${FEAT[k].toLowerCase()}</td><td class="n">${Math.round(by[k].ok/by[k].n*100)} %</td></tr>`).join('')}</tbody></table></div>`;
+  lvl=Math.min(SphairLog.level(MOD),MAXL);drawL();run=null;idle();$('res').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('stop').onclick=()=>{run=null;idle()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(!run){if(e.key===' '){e.preventDefault();start()}return}
+  if(run.next&&(e.key===' '||e.key==='Enter')){e.preventDefault();run.next();return}
+  if(run.key)run.key(e.key.toLowerCase())});
+}
+</script>
+</body>
+</html>

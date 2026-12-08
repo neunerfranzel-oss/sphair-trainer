@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKT · Konzentration</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.arena{display:grid;grid-template-columns:110px 150px 110px;grid-template-rows:100px 150px 100px;gap:10px;align-items:center;justify-items:center}
+.arena svg{width:150px;height:150px}
+.arena .k{width:100px;height:90px;border-radius:12px;font-size:28px}
+.k.good{background:var(--ok);border-color:var(--ok);color:#fff}.k.wrongk{background:var(--bad);border-color:var(--bad);color:#fff}
+.rules{display:grid;gap:18px;max-width:620px}
+.rules p{margin:0;font-size:clamp(17px,2.4vw,21px);font-weight:600}
+.rules em{font-style:normal;color:var(--red)}
+@media(max-width:420px){.arena{grid-template-columns:80px 120px 80px;grid-template-rows:80px 120px 80px}.arena svg{width:120px;height:120px}.arena .k{width:76px;height:72px}}
+</style>
+</head>
+<body>
+<header><h1>SKT · Konzentration</h1><p>Zwei Regeln merken, dann jedes Dreieck mit dem vorherigen vergleichen: Regel 1 trifft zu → Taste <b>oben</b>, Regel 2 → <b>unten</b>, keine → <b>rechts</b>. Tastatur: ↑ ↓ →.</p></header>
+<main>
+<section class="card">
+  <div class="status"><span>Level <b id="sLvl">1</b></span><span>Block <b id="sBlk">–</b></span><span>Richtig <b id="sOk">0</b></span><span id="sTime"></span></div>
+  <div class="stage" id="stage"></div>
+  <div class="row" style="margin-top:12px;justify-content:center"><button id="stop">Abbrechen</button></div>
+</section>
+<section class="card">
+  <h2>Einstellungen</h2>
+  <label>Level <span class="hint">setzt die Werte unten, du kannst sie danach ändern</span></label>
+  <div class="lvl" id="lvls"></div>
+  <p class="hint" id="lvlTxt"></p>
+  <label class="chk"><input type="checkbox" id="auto" checked> Level automatisch anpassen (ab 90 % hoch, unter 60 % runter)</label>
+  <label for="blk">Blöcke pro Durchgang</label>
+  <select id="blk"><option>2</option><option>3</option><option>4</option><option>6</option></select>
+  <label for="len">Dreiecke pro Block</label>
+  <select id="len"><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option></select>
+  <label for="tot">Gesamtzeit <span class="hint">Durchgang endet danach, wie im Test</span></label>
+  <select id="tot"><option value="0">ohne</option><option value="90">1,5 min</option><option value="180">3 min</option><option value="240">4 min</option><option value="360">6 min</option></select>
+  <label for="memo">Regeln einprägen</label>
+  <select id="memo"><option value="go">Mit „Los“-Taste weiter (spart Wartezeit)</option><option value="10">fest 10 s</option><option value="20">fest 20 s (wie im Test)</option></select>
+  <label class="chk"><input type="checkbox" id="fb"> Feedback nach jeder Eingabe</label>
+  <label class="chk"><input type="checkbox" id="adv"> Erweiterte Regeln (Punktzahl +1, Richtung gegenüber)</label>
+</section>
+<section class="card wide" id="res" hidden></section>
+</main>
+<script src="log.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const MOD='SKT',KEY='skt-set',MAXL=5;
+const LV=[null,{blk:3,len:10,tot:0,fb:true,adv:false,t:'kurze Blöcke mit Feedback'},{blk:4,len:15,tot:0,fb:false,adv:false,t:'mittlere Blöcke ohne Feedback'},{blk:4,len:20,tot:240,fb:false,adv:false,t:'lange Blöcke, 4 min Gesamtzeit'},{blk:6,len:30,tot:240,fb:false,adv:false,t:'testnah: viele lange Blöcke unter Zeitdruck'},{blk:6,len:30,tot:240,fb:false,adv:true,t:'testnah plus erweiterte Regeln'}];
+const IDS=['auto','blk','len','tot','memo','fb','adv'];
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return false;for(const i of IDS)if(i in s){const e=$(i);e.type==='checkbox'?e.checked=s[i]:e.value=s[i]}return true}catch(e){return false}}
+function save(){const s={};for(const i of IDS){const e=$(i);s[i]=e.type==='checkbox'?e.checked:e.value}try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+for(const i of IDS)$(i).addEventListener('change',save);
+let lvl=Math.min(SphairLog.level(MOD),MAXL);
+function applyL(){const p=LV[lvl];$('blk').value=p.blk;$('len').value=p.len;$('tot').value=p.tot;$('fb').checked=p.fb;$('adv').checked=p.adv;save()}
+function drawL(){$('lvls').innerHTML='';for(let i=1;i<=MAXL;i++){const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-pressed',String(i===lvl));b.onclick=()=>{lvl=i;SphairLog.setLevel(MOD,i);applyL();drawL()};$('lvls').appendChild(b)}
+  $('lvlTxt').textContent='Level '+lvl+': '+LV[lvl].t+'.';$('sLvl').textContent=lvl}
+if(!load())applyL();drawL();
+
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const COL=[['#ff1a1a','ROT'],['#ffee00','GELB'],['#19e3f0','BLAU'],['#18e018','GRÜN']];
+const RULES={
+  col:{t:'zwei Dreiecke mit gleicher <em>FARBE</em> aufeinanderfolgen',f:(a,b)=>a.c===b.c},
+  dot:{t:'zwei Dreiecke mit gleicher <em>PUNKTZAHL</em> aufeinanderfolgen',f:(a,b)=>a.d===b.d},
+  ori:{t:'zwei Dreiecke mit gleicher <em>AUSRICHTUNG</em> aufeinanderfolgen',f:(a,b)=>a.o===b.o},
+  dp1:{t:'ein Dreieck genau <em>EINEN PUNKT MEHR</em> hat als das vorherige',f:(a,b)=>b.d===a.d+1,adv:1},
+  opp:{t:'die Spitze <em>ENTGEGENGESETZT</em> zum vorherigen Dreieck zeigt',f:(a,b)=>(a.o+2)%4===b.o,adv:1}};
+function pickRules(){const keys=Object.keys(RULES).filter(k=>$('adv').checked||!RULES[k].adv);
+  const a=keys[R(0,keys.length-1)];let b;do b=keys[R(0,keys.length-1)];while(b===a);return[a,b]}
+const rnd=()=>({o:R(0,3),d:R(0,4),c:R(0,3)});
+function nextTri(prev,rules){const want=Math.random();const target=want<.35?0:want<.7?1:2;
+  for(let i=0;i<600;i++){const n=rnd();const a=RULES[rules[0]].f(prev,n),b=RULES[rules[1]].f(prev,n);if(a&&b)continue;const cls=a?0:b?1:2;if(cls===target)return n}
+  for(;;){const n=rnd();if(!(RULES[rules[0]].f(prev,n)&&RULES[rules[1]].f(prev,n)))return n}}
+const classify=(p,n,rules)=>RULES[rules[0]].f(p,n)?0:RULES[rules[1]].f(p,n)?1:2;
+function tri(t){const D=[[],[[50,32]],[[30,69],[70,69]],[[50,32],[30,69],[70,69]],[[50,32],[30,69],[50,69],[70,69]]][t.d];
+  return `<svg viewBox="-4 -4 108 108" aria-label="Dreieck"><g transform="rotate(${t.o*90} 50 50)"><polygon points="50,8 92,80 8,80" fill="${COL[t.c][0]}" stroke="#222" stroke-width="1.5"/>${D.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#000"/>`).join('')}</g></svg>`}
+
+const st=$('stage');let run=null;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function idle(){st.innerHTML='<div class="msg">Bereit?</div><div class="hint">Start drücken oder Leertaste.</div><button class="primary" id="start">Start</button>';$('start').onclick=start;$('sTime').textContent=''}
+idle();
+async function start(){
+  save();$('res').hidden=true;const id=Symbol();
+  run={id,lvl,log:[],t0:0,tot:+$('tot').value,blk:+$('blk').value,len:+$('len').value,end:false};$('sOk').textContent='0';
+  const alive=()=>run&&run.id===id&&!run.end;
+  for(let b=0;b<run.blk&&alive();b++){
+    $('sBlk').textContent=(b+1)+' / '+run.blk;const rules=pickRules();
+    // Regeln zeigen
+    st.innerHTML=`<div class="rules"><p>1. Wenn ${RULES[rules[0]].t} → Taste <em>OBEN</em>.</p><p>2. Wenn ${RULES[rules[1]].t} → Taste <em>UNTEN</em>.</p><p class="hint">Sonst → Taste rechts.</p></div><div id="memoBox"></div>`;
+    if(run.t0)run.paused=performance.now();
+    if($('memo').value==='go'){await wait(1200);if(!alive())break;$('memoBox').innerHTML='<button class="primary" id="go">Los ␣</button>';await new Promise(res=>{$('go').onclick=res;run.next=res;$('go').focus()});run.next=null}
+    else{const s=+$('memo').value;for(let k=s;k>0&&alive();k--){$('memoBox').innerHTML=`<div class="hint">Start in ${k} s</div>`;await wait(1000)}}
+    if(!alive())break;
+    if(!run.t0){run.t0=performance.now();if(run.tot)tick(id)}else if(run.paused){run.t0+=performance.now()-run.paused;run.paused=0}
+    let prev=rnd();
+    // erstes Dreieck: nur rechts
+    await item(id,prev,null,rules);
+    for(let k=1;k<run.len&&alive();k++){const n=nextTri(prev,rules);await item(id,n,classify(prev,n,rules),rules);prev=n}
+  }
+  if(run&&run.id===id)summary();
+}
+function tick(id){const f=()=>{if(!run||run.id!==id)return;if(run.paused){requestAnimationFrame(f);return}const left=run.tot-(performance.now()-run.t0)/1000;
+  $('sTime').innerHTML='Zeit <b>'+Math.max(0,Math.ceil(left))+' s</b>';if(left<=0){run.end=true;if(run.key)run.key(-1)}else requestAnimationFrame(f)};f()}
+function item(id,t,cls,rules){return new Promise(res=>{
+  const first=cls===null;
+  st.innerHTML=`<div class="arena"><div></div><button class="k" data-a="0" ${first?'style="visibility:hidden"':''} aria-label="Regel 1">↑</button><div></div><div></div>${tri(t)}<button class="k" data-a="2" aria-label="keine Regel">→</button><div></div><button class="k" data-a="1" ${first?'style="visibility:hidden"':''} aria-label="Regel 2">↓</button><div></div></div>`;
+  const t0=performance.now();let done=false;
+  const ans=async a=>{if(done)return;done=true;run.key=null;if(a===-1)return res();
+    if(first&&a!==2){done=false;run.key=ans;return}
+    const ok=first?true:a===cls;if(!first){run.log.push({ok,ms:performance.now()-t0,cls,a});$('sOk').textContent=run.log.filter(x=>x.ok).length+' / '+run.log.length}
+    if($('fb').checked&&!first){const btn=st.querySelector(`.k[data-a="${a}"]`);btn.classList.add(ok?'good':'wrongk');if(!ok)st.querySelector(`.k[data-a="${cls}"]`).classList.add('good');await wait(ok?220:900)}
+    res()};
+  run.key=ans;for(const b of st.querySelectorAll('.k'))b.onclick=()=>ans(+b.dataset.a);
+})}
+function summary(){
+  const L=run.log;if(!L.length){run=null;idle();return}
+  const ok=L.filter(x=>x.ok).length,pct=Math.round(ok/L.length*100),rt=L.reduce((a,x)=>a+x.ms,0)/L.length/1000;
+  const mins=Math.max(.01,L.reduce((a,x)=>a+x.ms,0)/60000),per=Math.round(ok/mins);
+  let ad={text:''};if($('auto').checked)ad=SphairLog.adapt(MOD,pct,MAXL,90,60);
+  SphairLog.add(MOD,{pct,lvl:run.lvl,n:L.length,rt:Math.round(rt*1000),info:per+' richtig/min'});
+  const nm=['oben (Regel 1)','unten (Regel 2)','rechts (keine)'],by=[0,1,2].map(c=>{const s=L.filter(x=>x.cls===c);return[s.length,s.filter(x=>x.ok).length]});
+  $('res').hidden=false;
+  $('res').innerHTML=`<h2>Ergebnis</h2><div class="kpis"><div><b>${pct} %</b><span>richtig (${ok} / ${L.length})</span></div><div><b>${per}</b><span>richtige pro Minute</span></div><div><b>${rt.toFixed(2).replace('.',',')} s</b><span>Ø pro Dreieck</span></div></div>
+  <p>${ad.text} Im Test zählt Tempo <i>und</i> Genauigkeit: erst sicher werden, dann schneller.</p>
+  <div class="scroll"><table><thead><tr><th>Richtige Taste</th><th class="n">Fälle</th><th class="n">Richtig</th></tr></thead><tbody>${by.map((b,i)=>`<tr><td>${nm[i]}</td><td class="n">${b[0]}</td><td class="n">${b[0]?Math.round(b[1]/b[0]*100)+' %':'–'}</td></tr>`).join('')}</tbody></table></div>`;
+  lvl=Math.min(SphairLog.level(MOD),MAXL);if(lvl!==run.lvl)applyL();drawL();run=null;idle();$('res').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('stop').onclick=()=>{run=null;idle()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(!run){if(e.key===' '){e.preventDefault();start()}return}
+  if(run.next&&(e.key===' '||e.key==='Enter')){e.preventDefault();run.next();return}
+  if(!run.key)return;const m={ArrowUp:0,ArrowDown:1,ArrowRight:2}[e.key];if(m!==undefined){e.preventDefault();run.key(m)}});
+}
+</script>
+</body>
+</html>
