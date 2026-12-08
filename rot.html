@@ -87,6 +87,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <section class="card stage" id="stage" aria-live="polite"></section>
 </div>
 </div>
+<script src="log.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -185,6 +186,7 @@ function ask(task,id){
 }
 function summary(){
   const L=run.log,ok=L.filter(x=>x.ok).length,avg=L.length?L.reduce((a,x)=>a+x.ms,0)/L.length/1000:0;
+  try{window.SphairLog&&SphairLog.add('ROT',{pct:Math.round(ok/L.length*100),n:L.length,rt:Math.round(avg*1000)})}catch(e){}
   const by={};for(const x of L){(by[x.k]=by[x.k]||{n:0,ok:0}).n++;if(x.ok)by[x.k].ok++}
   st.innerHTML=`<div class="big"><div class="word">${ok} von ${L.length}</div><div class="hint">${Math.round(ok/L.length*100)} % richtig · Ø Antwortzeit ${avg.toFixed(1)} s</div>
   <table><thead><tr><th>Anweisungen</th><th class="n">Aufgaben</th><th class="n">Richtig</th></tr></thead><tbody>${Object.keys(by).sort((a,b)=>a-b).map(k=>`<tr><td>${k}</td><td class="n">${by[k].n}</td><td class="n">${by[k].ok}</td></tr>`).join('')}</tbody></table>

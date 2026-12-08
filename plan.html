@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fortschritt und Tagesplan</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.mod{display:flex;flex-direction:column;gap:6px}
+.mod h3{margin:0;font-size:19px;display:flex;justify-content:space-between;gap:8px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.spark{width:100%;height:46px;display:block}
+.todo{display:grid;gap:8px}
+.todo button{text-align:left;display:flex;justify-content:space-between;gap:10px}
+.done{color:var(--ok)}
+.mod .kpis{grid-template-columns:repeat(3,1fr)}
+.big{font-size:40px;font-weight:800;line-height:1}
+</style>
+</head>
+<body>
+<header><h1>Fortschritt und Tagesplan</h1><p>Das DLR empfiehlt: jedes Modul mindestens 20 Mal, verteilt auf 10 Tage bis 3 Wochen, auf dem tiefsten Level beginnen. Alles wird nur in diesem Browser gespeichert.</p></header>
+<main>
+<section class="card">
+  <h2>Heute</h2>
+  <div class="todo" id="todo"></div>
+  <p class="hint" id="streak"></p>
+</section>
+<section class="card">
+  <h2>Plan</h2>
+  <div class="row"><div><div class="big" id="days">–</div><div class="hint">Tage bis zum Test</div></div><div><div class="big" id="total">0</div><div class="hint">Durchgänge gesamt</div></div></div>
+  <label for="exam">Testdatum</label><input type="date" id="exam">
+  <label for="goal">Durchgänge pro Modul und Tag</label><select id="goal"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+  <label for="target">Ziel pro Modul insgesamt</label><select id="target"><option>20</option><option selected>30</option><option>40</option><option>60</option></select>
+  <label>Module im Plan</label><div id="inplan" class="row"></div>
+</section>
+<section class="card wide"><h2>Module</h2><div class="mods" id="mods"></div></section>
+<section class="card wide">
+  <h2>Sicherung</h2>
+  <p class="hint">Einstellungen und Verlauf als Datei sichern, z. B. um vom Handy auf den PC zu wechseln.</p>
+  <div class="row"><button id="exp">Sicherung herunterladen</button><label class="chk" style="margin:0"><button id="impB">Sicherung laden</button><input type="file" id="imp" accept="application/json,.json" hidden></label></div>
+  <p class="hint" id="impMsg"></p>
+</section>
+</main>
+<script src="log.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const M={ROT:'Würfel kippen',VMC:'N-back',KRN:'Kopfrechnen',OWT:'Instrumente ablesen',SKT:'Konzentration',MAT:'Mathe'};
+const PKEY='sphair-plan';
+let P;try{P=JSON.parse(localStorage.getItem(PKEY)||'{}')}catch(e){P={}}
+P=Object.assign({exam:'',goal:2,target:30,mods:Object.keys(M)},P);
+const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
+$('exam').value=P.exam;$('goal').value=P.goal;$('target').value=P.target;
+$('exam').onchange=()=>{P.exam=$('exam').value;saveP();draw()};$('goal').onchange=()=>{P.goal=+$('goal').value;saveP();draw()};$('target').onchange=()=>{P.target=+$('target').value;saveP();draw()};
+$('inplan').innerHTML=Object.keys(M).map(k=>`<label class="chk" style="margin:0 10px 0 0"><input type="checkbox" value="${k}" ${P.mods.includes(k)?'checked':''}> ${k}</label>`).join('');
+$('inplan').onchange=()=>{P.mods=[...$('inplan').querySelectorAll('input:checked')].map(x=>x.value);saveP();draw()};
+const day=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
+const go=k=>{try{parent.postMessage({sphairGo:k},'*')}catch(e){}};
+function spark(a){if(a.length<2)return'<div class="hint">Noch zu wenig Daten für eine Kurve.</div>';const w=300,h=46,s=a.slice(-20);
+  const pts=s.map((v,i)=>`${(i/(s.length-1)*w).toFixed(1)},${(h-4-v/100*(h-8)).toFixed(1)}`).join(' ');
+  return`<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="Verlauf der letzten Ergebnisse"><line x1="0" x2="${w}" y1="${h-4-.85*(h-8)}" y2="${h-4-.85*(h-8)}" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="#d52b1e" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`}
+function draw(){
+  const all=SphairLog.all(),today=day(Date.now());
+  $('total').textContent=all.length;
+  if(P.exam){const d=Math.round((day(P.exam)-today)/864e5);$('days').textContent=d>=0?d:'vorbei'}else $('days').textContent='–';
+  // Tagesplan
+  $('todo').innerHTML=P.mods.map(k=>{const n=all.filter(x=>x.m===k&&day(x.d)===today).length,ok=n>=P.goal;
+    return`<button data-k="${k}"><span><b>${k}</b> · ${M[k]}</span><span class="${ok?'done':''}">${ok?'✓ erledigt':n+' / '+P.goal}</span></button>`}).join('')||'<p class="hint">Keine Module im Plan.</p>';
+  for(const b of $('todo').querySelectorAll('button'))b.onclick=()=>go(b.dataset.k);
+  // Serie
+  const days=new Set(all.map(x=>day(x.d)));let s=0,t=today;if(!days.has(t))t-=864e5;while(days.has(t)){s++;t-=864e5}
+  $('streak').textContent=s?`Serie: ${s} Tag${s>1?'e':''} in Folge trainiert.`:'Heute noch nichts trainiert.';
+  // Module
+  $('mods').innerHTML=Object.keys(M).map(k=>{const a=all.filter(x=>x.m===k),last=a[a.length-1],best=a.length?Math.max(...a.map(x=>x.pct)):0;
+    const wk=a.filter(x=>x.d>Date.now()-7*864e5).length,p=Math.min(100,a.length/P.target*100);
+    const last5=a.slice(-5),avg5=last5.length?Math.round(last5.reduce((s,x)=>s+x.pct,0)/last5.length):null;
+    return`<div class="card mod"><h3><span>${k} · ${M[k]}</span><button data-k="${k}" style="min-height:36px;padding:2px 12px">Öffnen</button></h3>
+    <div class="bar"><i style="width:${p}%"></i></div><div class="hint">${a.length} von ${P.target} Durchgängen · ${wk} in den letzten 7 Tagen${['KRN','OWT','SKT'].includes(k)?' · Level '+SphairLog.level(k):''}</div>
+    ${spark(a.map(x=>x.pct))}
+    <div class="kpis" style="margin:0"><div><b>${last?last.pct+' %':'–'}</b><span>zuletzt</span></div><div><b>${avg5==null?'–':avg5+' %'}</b><span>Ø letzte 5</span></div><div><b>${a.length?best+' %':'–'}</b><span>bestes</span></div></div></div>`}).join('');
+  for(const b of $('mods').querySelectorAll('button[data-k]'))b.onclick=()=>go(b.dataset.k);
+}
+draw();
+window.addEventListener('focus',draw);document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+// Sicherung
+const PRE=/^(sphair|krn|owt|skt|mat|nb-|wuerfel)/;
+$('exp').onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(PRE.test(k))o[k]=localStorage.getItem(k)}
+  const b=new Blob([JSON.stringify(o)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sphair-trainer-sicherung-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('impB').onclick=()=>$('imp').click();
+$('imp').onchange=async()=>{const f=$('imp').files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;for(const k in o)if(PRE.test(k)&&typeof o[k]==='string'){localStorage.setItem(k,o[k]);n++}
+  $('impMsg').textContent=n+' Einträge geladen.';try{P=Object.assign(P,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}draw()}catch(e){$('impMsg').textContent='Datei konnte nicht gelesen werden.'}};
+}
+</script>
+</body>
+</html>

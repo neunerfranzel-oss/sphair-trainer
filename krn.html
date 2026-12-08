@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KRN · Kopfrechnen</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.task{font-size:clamp(30px,6vw,54px);font-weight:800;font-variant-numeric:tabular-nums;min-height:1.2em}
+.ear{font-size:64px;line-height:1}
+.wrong td{color:var(--bad)}
+</style>
+</head>
+<body>
+<header><h1>KRN · Kopfrechnen</h1><p>Die Aufgabe wird vorgesprochen (oder kurz gezeigt), du tippst das Ergebnis. Keine Notizen, kein Taschenrechner. Tastatur geht auch: Ziffern, Komma, Minus, Enter.</p></header>
+<main>
+<section class="card">
+  <div class="status"><span>Level <b id="sLvl">1</b></span><span>Aufgabe <b id="sNum">–</b></span><span>Richtig <b id="sOk">0</b></span><span id="sTime"></span></div>
+  <div class="stage" id="stage">
+    <div class="msg">Bereit?</div>
+    <div class="hint">Start drücken oder Leertaste. Kopfhörer helfen.</div>
+    <button class="primary" id="start">Start</button>
+  </div>
+  <div class="timer"><i id="tb"></i></div>
+  <div class="row" style="margin-top:12px;justify-content:center"><button id="stop">Abbrechen</button><button id="rep" disabled>Nochmals hören</button></div>
+</section>
+<section class="card">
+  <h2>Einstellungen</h2>
+  <label>Level</label>
+  <div class="lvl" id="lvls"></div>
+  <p class="hint" id="lvlTxt"></p>
+  <label class="chk"><input type="checkbox" id="auto" checked> Level automatisch anpassen (ab 85 % hoch, unter 55 % runter)</label>
+  <label for="mode">Darbietung</label>
+  <select id="mode"><option value="voice">Nur Stimme (wie im Test)</option><option value="both">Stimme und Text</option><option value="flash">Text kurz zeigen</option><option value="text">Text bleibt stehen</option></select>
+  <label for="rate">Sprechtempo <span class="hint">1,0 = normal</span></label>
+  <div class="f"><input type="range" id="rate" min="0.7" max="1.8" step="0.05" value="1"><output id="rateO"></output></div>
+  <label for="flash">Anzeigedauer bei „Text kurz zeigen“ (s)</label>
+  <div class="f"><input type="range" id="flash" min="1" max="6" step="0.5" value="3"><output id="flashO"></output></div>
+  <label for="tl">Zeitlimit pro Aufgabe <span class="hint">zählt ab Ende der Ansage</span></label>
+  <select id="tl"><option value="auto">Passend zum Level</option><option value="0">Kein Limit</option><option value="5">5 s</option><option value="8">8 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select>
+  <label for="cnt">Aufgaben pro Durchgang</label>
+  <select id="cnt"><option>10</option><option>15</option><option selected>25</option><option>40</option></select>
+  <label class="chk"><input type="checkbox" id="fb" checked> Feedback nach jeder Aufgabe</label>
+  <label class="chk"><input type="checkbox" id="again"> „Nochmals hören“ erlauben (im Test nicht möglich)</label>
+  <label class="chk"><input type="checkbox" id="beep" checked> Warnton 5 s vor Ablauf</label>
+  <label for="voice">Stimme</label>
+  <div class="row"><select id="voice" style="flex:1"></select><button id="test">Test</button></div>
+</section>
+<section class="card wide" id="res" hidden></section>
+</main>
+<script src="log.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const MOD='KRN',MAXL=6,KEY='krn-set';
+const LV=['','Plus/Minus mit zweistelligen Zahlen','Dreistellig plus/minus, Mal mit einer Ziffer','Mal zweistellig, Teilen, einfache Prozente','Kommazahlen, negative Ergebnisse','Ketten mit Punkt vor Strich','Gemischt schwer: grosse Produkte, Quadrate, krumme Prozente'];
+const AUTO_T=[0,8,10,13,15,16,20];
+const IDS=['auto','mode','rate','flash','tl','cnt','fb','again','beep'];
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const i of IDS)if(i in s){const e=$(i);e.type==='checkbox'?e.checked=s[i]:e.value=s[i]}}catch(e){}
+function save(){const s={};for(const i of IDS){const e=$(i);s[i]=e.type==='checkbox'?e.checked:e.value}try{localStorage.setItem(KEY,JSON.stringify(s));localStorage.setItem(KEY+'-voice',$('voice').value)}catch(e){}}
+for(const i of IDS)$(i).addEventListener('change',save);
+const outs=()=>{$('rateO').textContent=(+$('rate').value).toFixed(2).replace('.',',');$('flashO').textContent=(+$('flash').value).toFixed(1).replace('.',',')+' s'};
+$('rate').oninput=outs;$('flash').oninput=outs;outs();
+let lvl=SphairLog.level(MOD);
+function drawL(){$('lvls').innerHTML='';for(let i=1;i<=MAXL;i++){const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-pressed',String(i===lvl));b.onclick=()=>{lvl=i;SphairLog.setLevel(MOD,i);drawL()};$('lvls').appendChild(b)}
+  $('lvlTxt').textContent='Level '+lvl+': '+LV[lvl]+'.';$('sLvl').textContent=lvl}
+drawL();
+
+// Aufgaben
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=x=>{let s=(Math.round(x*1000)/1000).toString().replace('.',',');return s.startsWith('-')?'−'+s.slice(1):s};
+const sp=x=>{const s=(Math.round(x*1000)/1000).toString().replace('.',',');return s.startsWith('-')?'minus '+s.slice(1):s};
+function T(parts,ans){// parts: [zahl, op, zahl, ...]
+  const OPS={'+':['+','plus'],'-':['−','minus'],'*':['×','mal'],'/':['÷','geteilt durch'],'%':['% von','Prozent von'],'(':['(','Klammer auf'],')':[')','Klammer zu'],'^2':['²','zum Quadrat']};
+  let txt='',spk='';for(const p of parts){if(typeof p==='number'){txt+=fmt(p)+' ';spk+=sp(p)+' '}else{txt+=OPS[p][0]+' ';spk+=OPS[p][1]+' '}}
+  return{txt:txt.replace(/\( /g,'(').replace(/ \)/g,')').replace(/ %/g,' %').trim(),spk:spk.trim(),ans};
+}
+function gen(l){
+  switch(l){
+  case 1:{const a=R(12,99),b=R(11,99);return Math.random()<.5?T([a,'+',b],a+b):T([Math.max(a,b),'-',Math.min(a,b)],Math.max(a,b)-Math.min(a,b))}
+  case 2:{const k=R(0,2);if(k===0){const a=R(120,899),b=R(25,399);return T([a,'+',b],a+b)}
+    if(k===1){const a=R(200,950),b=R(35,a-20);return T([a,'-',b],a-b)}const a=R(13,99),b=R(3,9);return T([a,'*',b],a*b)}
+  case 3:{const k=R(0,2);if(k===0){const a=R(12,29),b=R(11,19);return T([a,'*',b],a*b)}
+    if(k===1){const b=R(3,9),q=R(14,99);return T([b*q,'/',b],q)}
+    const p=pick([5,10,15,20,25,30,40,50,75]),base=pick([20,40,60,80,120,160,200,240,300,360,400,480]);return T([p,'%',base],p*base/100)}
+  case 4:{const k=R(0,3);if(k===0){const a=R(15,95)/10,b=R(2,9);return T([a,'*',b],a*b)}
+    if(k===1){const a=R(105,995)/10,b=R(15,95)/10;return T([a,'+',b],a+b)}
+    if(k===2){const b=pick([2,4,5,8]),a=R(3,40);return T([a,'/',b],a/b)}
+    const a=R(12,60),b=R(a+5,a+90);return T([a,'-',b],a-b)}
+  case 5:{const k=R(0,2);if(k===0){const a=R(10,60),b=R(3,9),c=R(3,12);return T([a,'+',b,'*',c],a+b*c)}
+    if(k===1){const a=R(4,15),b=R(3,12),c=R(3,9);return T(['(',a,'+',b,')','*',c],(a+b)*c)}
+    const a=R(50,150),b=R(2,9),c=R(4,12),d=R(5,30);return T([a,'-',b,'*',c,'+',d],a-b*c+d)}
+  default:{const k=R(0,3);if(k===0){const a=R(23,89),b=R(21,59);return T([a,'*',b],a*b)}
+    if(k===1){const a=R(13,25);return T([a,'^2'],a*a)}
+    if(k===2){const p=pick([12,15,18,35,45,65]),base=R(21,99)*2;return T([p,'%',base],p*base/100)}
+    const a=R(6,19)/2,b=R(12,48)/4;return T([a,'*',b],a*b)}
+  }
+}
+
+// Stimme
+const syn=window.speechSynthesis;let voices=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function loadVoices(){if(!syn)return;voices=syn.getVoices();const de=voices.filter(v=>/^de/i.test(v.lang));const list=de.length?de:voices;let want='';try{want=localStorage.getItem(KEY+'-voice')||''}catch(e){}
+  $('voice').innerHTML=list.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option value="">Keine Stimme gefunden</option>';
+  if(want&&list.some(v=>v.voiceURI===want))$('voice').value=want}
+if(syn){loadVoices();syn.onvoiceschanged=loadVoices}
+$('voice').addEventListener('change',save);
+function say(text){return new Promise(res=>{if(!syn){setTimeout(res,800);return}
+  const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=+$('rate').value;const v=voices.find(x=>x.voiceURI===$('voice').value);if(v)u.voice=v;
+  let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,9000);syn.speak(u)})}
+$('test').onclick=()=>{syn&&syn.cancel();say('47 plus 38')};
+let ac=null;function beep(f,ms){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// Ablauf
+const st=$('stage');let run=null;
+function idle(){st.innerHTML='<div class="msg">Bereit?</div><div class="hint">Start drücken oder Leertaste. Kopfhörer helfen.</div><button class="primary" id="start">Start</button>';$('start').onclick=start;$('tb').style.width='0'}
+async function start(){
+  save();syn&&syn.cancel();try{if(syn){const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}}catch(e){}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  $('res').hidden=true;
+  const id=Symbol();run={id,i:0,n:+$('cnt').value,lvl,log:[]};$('sOk').textContent='0';
+  for(let i=0;i<run.n;i++){if(!run||run.id!==id)return;run.i=i;await task(id,gen(lvl));}
+  if(run&&run.id===id)summary();
+}
+function task(id,t){return new Promise(async resolve=>{
+  const mode=$('mode').value;let input='';let done=false,timer=null,warn=null,raf=0;
+  $('sNum').textContent=(run.i+1)+' / '+run.n;$('rep').disabled=true;
+  const showTxt=mode!=='voice';
+  st.innerHTML=`<div class="task" id="tk">${mode==='voice'?'<span class="ear" aria-label="Hören">🎧</span>':''}</div><div class="display" id="dp" aria-live="polite"></div>
+  <div class="pad" id="pad">${['7','8','9','4','5','6','1','2','3',',','0','±'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="del">⌫</button><button data-k="ok" class="primary" style="grid-column:span 2">OK ⏎</button></div><div id="fbk" class="msg" style="min-height:1.3em"></div>`;
+  const dp=$('dp');const upd=()=>{dp.textContent=input.replace('-','−')};
+  const key=k=>{if(done)return;if(k==='ok'){if(input&&input!=='-')finish(input);return}
+    if(k==='del')input=input.slice(0,-1);else if(k==='±')input=input.startsWith('-')?input.slice(1):'-'+input;else if(k===','){if(!input.includes(','))input+=(input===''||input==='-')?'0,':','}else if(input.replace(/[-,]/g,'').length<9)input+=k;upd()};
+  for(const b of st.querySelectorAll('#pad button'))b.onclick=()=>key(b.dataset.k);
+  run.key=key;
+  // Darbietung
+  if(showTxt)$('tk').textContent=t.txt;
+  if(mode==='voice'||mode==='both')await say(t.spk);
+  if(!run||run.id!==id)return resolve();
+  if(mode==='flash'){await wait(+$('flash').value*1000);if(!run||run.id!==id)return resolve();$('tk').textContent='?'}
+  if($('again').checked&&mode!=='text'){$('rep').disabled=false;$('rep').onclick=async()=>{$('rep').disabled=true;if(mode==='flash'){$('tk').textContent=t.txt;await wait(+$('flash').value*1000);if(!done)$('tk').textContent='?'}else await say(t.spk)}}
+  const tlv=$('tl').value,lim=tlv==='auto'?AUTO_T[lvl]:+tlv,t0=performance.now();
+  if(lim>0){timer=setTimeout(()=>finish(null),lim*1000);if($('beep').checked&&lim>=8)warn=setTimeout(()=>beep(880,180),(lim-5)*1000);
+    const tick=()=>{const left=Math.max(0,lim-(performance.now()-t0)/1000);$('tb').style.width=(left/lim*100)+'%';$('sTime').innerHTML='Zeit <b>'+left.toFixed(0)+' s</b>';if(!done&&left>0)raf=requestAnimationFrame(tick)};tick()}
+  else{$('tb').style.width='0';$('sTime').textContent=''}
+  async function finish(val){if(done)return;done=true;clearTimeout(timer);clearTimeout(warn);cancelAnimationFrame(raf);run.key=null;$('rep').disabled=true;
+    const ms=performance.now()-t0,num=val==null?NaN:parseFloat(val.replace(',','.'));const ok=Math.abs(num-t.ans)<0.005;
+    run.log.push({t,val,ok,ms});if(ok)$('sOk').textContent=run.log.filter(x=>x.ok).length;
+    if($('fb').checked){$('tk').textContent=t.txt+' = '+fmt(t.ans);$('fbk').innerHTML=ok?'<span class="ok">Richtig</span>':`<span class="bad">${val==null?'Zeit abgelaufen':'Falsch'}</span>`;await wait(ok?900:2200)}
+    else await wait(350);
+    resolve()}
+})}
+function summary(){
+  const L=run.log,ok=L.filter(x=>x.ok).length,pct=Math.round(ok/L.length*100);
+  const ans=L.filter(x=>x.val!=null),avg=ans.length?ans.reduce((a,x)=>a+x.ms,0)/ans.length/1000:0;
+  let ad={text:''};if($('auto').checked){ad=SphairLog.adapt(MOD,pct,MAXL);}
+  SphairLog.add(MOD,{pct,lvl:run.lvl,n:L.length,rt:Math.round(avg*1000),info:$('mode').value});
+  const wrong=L.filter(x=>!x.ok);
+  $('res').hidden=false;
+  $('res').innerHTML=`<h2>Ergebnis</h2><div class="kpis"><div><b>${pct} %</b><span>richtig (${ok} von ${L.length})</span></div><div><b>${avg.toFixed(1).replace('.',',')} s</b><span>Ø Antwortzeit</span></div><div><b>${L.filter(x=>x.val==null).length}</b><span>Zeit abgelaufen</span></div><div><b>Level ${run.lvl}</b><span>gespielt</span></div></div>
+  <p>${ad.text}</p>${wrong.length?`<div class="scroll"><table><thead><tr><th>Aufgabe</th><th class="n">Richtig</th><th class="n">Deine Antwort</th></tr></thead><tbody>${wrong.map(x=>`<tr class="wrong"><td>${x.t.txt}</td><td class="n">${fmt(x.t.ans)}</td><td class="n">${x.val==null?'–':x.val}</td></tr>`).join('')}</tbody></table></div>`:'<p class="ok">Alles richtig!</p>'}`;
+  lvl=SphairLog.level(MOD);drawL();run=null;idle();$('sTime').textContent='';$('res').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('start').onclick=start;
+$('stop').onclick=()=>{syn&&syn.cancel();run=null;idle()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(!run){if(e.key===' '){e.preventDefault();start()}return}
+  if(!run.key)return;const k=e.key;
+  if(/^[0-9]$/.test(k))run.key(k);else if(k===','||k==='.')run.key(',');else if(k==='-')run.key('±');else if(k==='Backspace')run.key('del');else if(k==='Enter'){e.preventDefault();run.key('ok')}});
+}
+</script>
+</body>
+</html>

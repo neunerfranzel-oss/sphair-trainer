@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SPHAIR Trainer</title>
-<meta name="claude:search" content="Eine Übungs-App mit zwei Trainern für Pilotentests: ein Würfel-Kipptrainer, bei dem eine Stimme Kippanweisungen gibt und man die Endlage des Kreuzes wählt, und ein N-back-Trainer mit farbigen Symbolen. Oben wechselt man zwischen den Trainern; alle Einstellungen sind frei wählbar. Für Handy und Computer gebaut.">
+<meta name="claude:search" content="Eine Übungs-App für Pilotentests mit sechs einstellbaren Trainern (Würfel kippen, N-back, Kopfrechnen, Instrumente ablesen, Konzentration mit Dreiecken, Mathe-Generator) und einer Fortschrittsseite mit Tagesplan und Levels. Für Handy und Computer gebaut.">
 <meta name="theme-color" content="#15171b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,7 +27,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system
 .bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) max(env(safe-area-inset-right),12px) 8px max(env(safe-area-inset-left),12px);background:#15171b;color:#fff;flex:none}
 .bar img{width:30px;height:30px;border-radius:7px}
 .bar b{font-size:17px;margin-right:auto;white-space:nowrap}
-.tabs{display:flex;gap:6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none}
 button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .tabs button{background:transparent;color:#fff;border-color:#3a3f48}
 .tabs button[aria-pressed=true]{background:#fff;color:#15171b;border-color:#fff}
@@ -42,46 +42,66 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .tile span{font-weight:400;color:var(--mute)}
 .note{max-width:900px;margin-top:22px;font-size:14px;color:var(--mute)}
 .warn{color:var(--red);font-weight:600}
+#frames{display:contents}
 iframe{flex:1;width:100%;border:0;display:none;background:var(--bg)}
-@media(max-width:480px){.bar b{display:none}.tabs{flex:1}.tabs button{flex:1;padding:6px 8px;font-size:15px}}
+@media(max-width:700px){.bar b,.bar img{display:none}.tabs{flex:1}.tabs button{padding:6px 10px;font-size:15px}}
+h2.grp{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:26px 0 10px}
+.tile.plan{border-color:var(--red)}
 </style>
 </head>
 <body>
 <div class="bar"><img src="icon.svg" alt=""><b>SPHAIR Trainer</b>
-<div class="tabs"><button id="bMenu" aria-pressed="true">Menü</button><button id="bROT" aria-pressed="false">ROT</button><button id="bVMC" aria-pressed="false">VMC</button></div>
+<div class="tabs" id="tabs"><button id="bMenu" aria-pressed="true">Menü</button></div>
 </div>
 <section id="menu">
 <h1>SPHAIR Trainer</h1>
-<p class="sub">Beide Übungen in einer App. Einstellungen und Verlauf bleiben auf diesem Gerät gespeichert.</p>
+<p class="sub">Einstellbare Übungen zu den SPHAIR-Testmodulen, mit Levels und Verlauf. Alles bleibt auf diesem Gerät gespeichert und funktioniert offline.</p>
 <div class="tiles">
-<button class="tile" data-go="ROT"><strong>ROT · Würfel-Kipptrainer</strong><span>Stimme nennt Ausgangslage und Kippanweisungen, du tippst die Endposition. Länge, Sprechtempo, Pausen und Antwortzeit einstellbar.</span></button>
-<button class="tile" data-go="VMC"><strong>VMC · N-back Trainer</strong><span>Symbole nacheinander, bei jedem entscheiden: gleich wie vor N Schritten? Regel, Entscheidungszeit, Anzeigedauer und Fallen einstellbar.</span></button>
+<button class="tile plan" data-go="PLAN"><strong>Fortschritt · Tagesplan</strong><span>Was heute noch ansteht, Verlauf pro Modul, Testdatum, Sicherung.</span></button>
+</div>
+<h2 class="grp">Raumvorstellung und Gedächtnis</h2>
+<div class="tiles">
+<button class="tile" data-go="ROT"><strong>ROT · Würfel kippen</strong><span>Stimme nennt Ausgangslage und Kippanweisungen, du tippst die Endposition. Länge, Sprechtempo, Pausen und Antwortzeit einstellbar.</span></button>
+<button class="tile" data-go="VMC"><strong>VMC · N-back</strong><span>Symbole nacheinander, bei jedem entscheiden: gleich wie vor N Schritten? Regel, Entscheidungszeit, Anzeigedauer und Fallen einstellbar.</span></button>
+</div>
+<h2 class="grp">Tempo und Konzentration</h2>
+<div class="tiles">
+<button class="tile" data-go="OWT"><strong>OWT · Instrumente ablesen</strong><span>Kritisches Merkmal merken, 9 Instrumente kurz sehen, kritische Werte der Reihe nach eintippen. Anzeigedauer stufenlos bis 0,4 s.</span></button>
+<button class="tile" data-go="SKT"><strong>SKT · Dreiecke vergleichen</strong><span>Zwei Regeln merken, jedes Dreieck mit dem vorherigen vergleichen: oben, unten oder rechts. Blocklänge, Gesamtzeit und Regeln wählbar.</span></button>
+</div>
+<h2 class="grp">Rechnen</h2>
+<div class="tiles">
+<button class="tile" data-go="KRN"><strong>KRN · Kopfrechnen</strong><span>Aufgaben werden vorgesprochen, Ergebnis eintippen. 6 Level, Sprechtempo und Zeitlimit einstellbar, Warnton vor Ablauf.</span></button>
+<button class="tile" data-go="MAT"><strong>MAT · Mathe-Generator</strong><span>Immer neue Textaufgaben zu Prozent, Dreisatz, Gleichungen, Geometrie, Kombinatorik, Trigonometrie. Mit Lösungsweg.</span></button>
 </div>
 <p class="note" id="voiceNote">Stimme wird geprüft …</p>
-<p class="note">Auf dem iPhone: Stummschalter aus und Lautstärke hoch, sonst bleibt die Stimme bei ROT still.</p>
+<p class="note">Auf dem iPhone: Stummschalter aus und Lautstärke hoch, sonst bleibt die Stimme bei ROT und KRN still.</p>
 </section>
-<iframe id="fROT" title="ROT Würfel-Kipptrainer"></iframe>
-<iframe id="fVMC" title="VMC N-back Trainer"></iframe>
+<div id="frames"></div>
 <script>
 {
 const $=id=>document.getElementById(id);
-const SRC={ROT:'rot.html',VMC:'vmc.html'};
+const SRC={PLAN:'plan.html',ROT:'rot.html',VMC:'vmc.html',OWT:'owt.html',SKT:'skt.html',KRN:'krn.html',MAT:'mat.html'};
+const LAB={PLAN:'Plan'};const KEYS=Object.keys(SRC);
+for(const k of KEYS){const b=document.createElement('button');b.id='b'+k;b.textContent=LAB[k]||k;b.setAttribute('aria-pressed','false');b.onclick=()=>show(k);$('tabs').appendChild(b);
+  const f=document.createElement('iframe');f.id='f'+k;f.title=k;$('frames').appendChild(f)}
 const syn=window.speechSynthesis;
 function show(name){
   try{syn&&syn.cancel()}catch(e){}
-  for(const k of ['ROT','VMC']){const f=$('f'+k);
+  for(const k of KEYS){const f=$('f'+k);
     if(k===name){f.src=SRC[k];f.style.display='block'}
     else{f.style.display='none';f.src='about:blank'}}
   $('menu').style.display=name==='Menu'?'block':'none';
-  for(const k of ['Menu','ROT','VMC'])$('b'+k).setAttribute('aria-pressed',String(k===name));
+  for(const k of ['Menu',...KEYS]){const b=$('b'+k);b.setAttribute('aria-pressed',String(k===name));if(k===name){const t=$('tabs');t.scrollTo({left:b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}}
 }
-$('bMenu').onclick=()=>show('Menu');$('bROT').onclick=()=>show('ROT');$('bVMC').onclick=()=>show('VMC');
+$('bMenu').onclick=()=>show('Menu');
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&SRC[e.data.sphairGo])show(e.data.sphairGo)});
 for(const t of document.querySelectorAll('.tile'))t.onclick=()=>show(t.dataset.go);
 function checkVoices(){
   const n=$('voiceNote');
-  if(!syn){n.innerHTML='<span class="warn">Dieser Browser hat keine Sprachausgabe.</span> ROT braucht eine Stimme.';return}
+  if(!syn){n.innerHTML='<span class="warn">Dieser Browser hat keine Sprachausgabe.</span> ROT und KRN brauchen eine Stimme.';return}
   const v=syn.getVoices(),de=v.filter(x=>/^de/i.test(x.lang));
-  if(!v.length){n.textContent='Stimmen werden geladen. Falls ROT stumm bleibt: in den Geräte-Einstellungen eine deutsche Sprachausgabe installieren.';return}
+  if(!v.length){n.textContent='Stimmen werden geladen. Falls ROT oder KRN stumm bleiben: in den Geräte-Einstellungen eine deutsche Sprachausgabe installieren.';return}
   n.innerHTML=de.length?'Deutsche Stimme gefunden: '+de.slice(0,3).map(x=>x.name.replace(/[<>&]/g,'')).join(', ')+'.':'<span class="warn">Keine deutsche Stimme gefunden.</span> In den Geräte-Einstellungen eine deutsche Sprachausgabe hinzufügen.';
 }
 if(syn){syn.onvoiceschanged=checkVoices;setTimeout(checkVoices,300);setTimeout(checkVoices,1500)}else checkVoices();
