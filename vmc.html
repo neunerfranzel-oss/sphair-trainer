@@ -82,27 +82,78 @@ td.n,th.n{text-align:right}
 @media(prefers-reduced-motion:reduce){.grid div.on{box-shadow:none}}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(pointer:coarse){kbd{display:none}}@media(max-width:600px){header{padding:12px 16px}header h1{font-size:26px}header p{display:none}main{padding-top:12px}.scope{max-height:44vh}}
+/* Erweiterungen */
+h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:20px;margin:18px 0 8px}
+.mode{color:var(--acc)}
+.scope .code{position:absolute;bottom:40px;left:0;right:0;text-align:center;font:700 22px "Barlow Condensed",sans-serif;color:#1f6fc2}
+.scope.gray{background:#9aa5b1}
+.scaf{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.scaf .rw{display:grid;grid-template-columns:96px repeat(var(--n),minmax(0,44px));gap:6px;align-items:center}
+.scaf .bx{height:30px;border-radius:7px;border:1px dashed var(--line);display:grid;place-items:center;font-weight:700;color:var(--mute)}
+.scaf .bx.cmp{border:2px solid var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.scaf .bx.fill{background:var(--band);border-color:var(--band);color:#fff}
+.scaf .plc{font-weight:700;color:var(--ink);font-size:16px}
+.probe{display:grid;gap:10px;place-items:center;width:100%;padding:10px}
+.probe p{margin:0;font-weight:700;color:#0e1a2b;text-align:center}
+.probe .ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:94%}
+.probe button{background:#fff;border:2px solid #d3dfec;padding:6px;min-height:80px}
+.probe button svg{width:100%;max-width:90px;height:auto}
+.probe button.ok{border-color:#137a43;border-width:4px}.probe button.bad{border-color:#c62828;border-width:4px}
+.opt{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}
+.opt summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.opt select{margin-bottom:4px}
+.bars{display:grid;gap:4px;max-width:520px}
+.bars div{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;font-size:14px}
+.bars i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--band)}
+.bars i.bad{background:var(--bad)}
+.tip{background:var(--cell);border-left:4px solid var(--acc);padding:10px 12px;border-radius:8px}
+.strip{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.strip button{min-height:0;padding:2px;width:40px;height:40px;background:#fff;border:2px solid #d3dfec;border-radius:6px;display:grid;place-items:center}
+.strip button svg{width:28px;height:28px}
+.strip button.e{border-color:#c62828;border-width:3px}
+.strip button.t{box-shadow:inset 0 -4px 0 #1f6fc2}
+.strip button span{font:700 18px Barlow;color:#1f6fc2}
+.detail{min-height:1.6em;font-size:15px}
+.mini svg{width:34px;height:34px;vertical-align:middle;background:#fff;border-radius:6px}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.codes label{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;margin:0;font-weight:500}
+.codes label svg,.codes label .sw{width:36px;height:36px;background:#fff;border-radius:6px;display:block}
+.codes input{font:16px Barlow;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;min-height:40px}
+.drill{position:relative;aspect-ratio:2/1;max-height:260px;border-radius:12px;background:#fff;display:grid;place-items:center;margin:10px 0}
+.drill svg{height:70%;width:auto}
+.drill .code{position:absolute;bottom:8px;font:700 22px "Barlow Condensed";color:#1f6fc2}
+.drill .msg{color:#5a6b80}
+.chart svg{width:100%;height:auto;display:block}
+.chart .ax{stroke:var(--line)}.chart text{fill:var(--mute);font:12px Barlow}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:6px;vertical-align:-1px}
+.inl{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.inl label{margin:0}.inl input{width:130px}
+.small{font-size:14px}
+.scaf[hidden]{display:none}
+.chk{flex-wrap:wrap}.chk .hint{flex-basis:100%;padding-left:32px;margin-top:-6px}
 </style>
 </head>
 <body>
 <header>
 <h1>N-back Trainer</h1>
-<p>Du siehst eine Folge von Reizen. Bei jedem Reiz entscheidest du: Ist er gleich wie der Reiz <b>N Schritte vorher</b>? Regel, Zeit und Länge stellst du selbst ein. Fang leicht an und steigere dich.</p>
+<p>Du siehst eine Folge von Reizen. Bei jedem Reiz entscheidest du: Ist er gleich wie der Reiz <b>N Schritte vorher</b>? Regel, Zeit und Länge stellst du selbst ein. Zusätzliche Trainingsfunktionen schaltest du unten einzeln zu.</p>
 </header>
 <main>
 <section class="card" id="stage" aria-label="Übung">
-  <div class="status"><span>Regel <b id="sN">2-back</b></span><span>Reiz <b id="sI">0 / 0</b></span><span>Richtig <b id="sOk">0</b></span></div>
+  <div class="status"><span class="mode" id="sMode">Training</span><span>Regel <b id="sN">2-back</b></span><span>Reiz <b id="sI">0 / 0</b></span><span>Richtig <b id="sOk">0</b></span></div>
   <div class="scope" id="scope"><div class="msg" id="msg">Einstellungen wählen und auf Start drücken</div><div class="fb" id="fb"></div><div id="view"></div></div>
+  <div class="scaf" id="scaf" hidden></div>
   <div class="timer" aria-hidden="true"><i id="bar"></i></div>
   <div class="answers">
     <button id="yes" disabled>Ja<kbd>J</kbd></button>
     <button id="no" disabled>Nein<kbd>F</kbd></button>
   </div>
-  <div class="row"><button class="primary" id="start">Start <kbd style="border-color:#fff">Leertaste</kbd></button><button id="stop" disabled>Abbrechen</button></div>
+  <div class="row"><button class="primary" id="start">Training <kbd style="border-color:#fff">Leertaste</kbd></button><button id="exam">Prüfung</button><button id="day">Tagesrunde</button><button id="stop" disabled>Abbrechen</button></div>
   <p class="note" id="modeNote"></p>
 </section>
 
-<section class="card" aria-label="Einstellungen">
+<section class="card" id="set" aria-label="Einstellungen">
   <h2>Einstellungen</h2>
   <div class="presets" id="presets"></div>
   <label for="n">N-back-Regel <span class="hint">vergleichen mit dem Reiz N Schritte zurück</span></label>
@@ -115,153 +166,469 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="f"><input type="range" id="len" min="5" max="100" step="1"><input type="number" id="lenN" min="5" max="100"></div>
   <label for="pm">Anteil „gleich“ in Prozent</label>
   <div class="f"><input type="range" id="pm" min="10" max="60" step="5"><input type="number" id="pmN" min="10" max="60" step="5"></div>
-  <label for="lure">Anteil Fallen in Prozent <span class="hint">gleiche Form, andere Farbe: richtige Antwort ist „Nein“</span></label>
-  <div class="f"><input type="range" id="lure" min="0" max="80" step="5"><input type="number" id="lureN" min="0" max="80" step="5"></div>
+  <label for="type">Art der Reize</label>
+  <select id="type"><option value="sym">Symbole (Form und Farbe), wie beim Test</option><option value="nov">Fremde Symbole, jede Runde neu</option><option value="pos">Position im 3×3-Raster</option><option value="let">Buchstaben</option><option value="num">Zahlen</option><option value="shape">Formen</option></select>
   <label for="nc">Anzahl Farben</label>
   <div class="f"><input type="range" id="nc" min="1" max="4" step="1"><input type="number" id="ncN" min="1" max="4"></div>
-  <label for="type">Art der Reize</label>
-  <select id="type"><option value="sym">Symbole (Form und Farbe), wie beim Test</option><option value="pos">Position im 3×3-Raster</option><option value="let">Buchstaben</option><option value="num">Zahlen</option><option value="shape">Formen</option></select>
   <label for="mode">Antwortweise</label>
   <select id="mode"><option value="yn">Bei jedem Reiz: gleich oder nicht gleich</option><option value="go">Nur bei „gleich“ drücken, sonst nichts</option></select>
   <label class="chk"><input type="checkbox" id="adv"> Nach der Antwort sofort weiter</label>
   <label class="chk"><input type="checkbox" id="fbk"> Rückmeldung nach jeder Antwort zeigen</label>
-  <label class="chk"><input type="checkbox" id="auto"> Automatisch anpassen <span class="hint">ab 85 % wird es schwerer, unter 60 % leichter</span></label>
+  <label class="chk"><input type="checkbox" id="auto"> Automatisch anpassen <span class="hint">Ziel 80–85 %: ab 90 % (ausgewogen) wird es schwerer, unter 70 % leichter. Zuerst wird die Zeit kürzer, dann steigt N.</span></label>
+
+  <details class="opt" open><summary>Fallen</summary>
+  <p class="note">Anteile unter den „nicht gleich“-Reizen. Richtige Antwort ist immer „Nein“.</p>
+  <label for="lure">Form-Falle in Prozent <span class="hint">gleiche Form, andere Farbe</span></label>
+  <div class="f"><input type="range" id="lure" min="0" max="80" step="5"><input type="number" id="lureN" min="0" max="80" step="5"></div>
+  <label for="lureC">Farb-Falle in Prozent <span class="hint">gleiche Farbe, andere Form</span></label>
+  <div class="f"><input type="range" id="lureC" min="0" max="60" step="5"><input type="number" id="lureCN" min="0" max="60" step="5"></div>
+  <label for="lureNb">Nachbar-Falle in Prozent <span class="hint">identisch mit dem Reiz einen Platz daneben (N−1 oder N+1)</span></label>
+  <div class="f"><input type="range" id="lureNb" min="0" max="60" step="5"><input type="number" id="lureNbN" min="0" max="60" step="5"></div>
+  </details>
+
+  <details class="opt" open><summary>Trainingsfunktionen (einzeln zuschaltbar)</summary>
+  <label class="chk"><input type="checkbox" id="vary"> Variation gegen Routine <span class="hint">jede Runde etwas anders: Anteil „gleich“, Zeiten, Pausen, Fallenmix, Formenauswahl, Farbtöne, Grösse und Lage</span></label>
+  <label for="scafSel">Reihen-Gerüst</label>
+  <select id="scafSel"><option value="off">Aus</option><option value="full">Voll: Reihen und Vergleichsplatz</option><option value="place">Nur Platznummer</option><option value="auto">Automatisch abbauen</option></select>
+  <label class="chk"><input type="checkbox" id="codeHint"> Codewort unter dem Symbol einblenden <span class="hint">nur zum Einlernen, Codewörter unten festlegen</span></label>
+  <label class="chk"><input type="checkbox" id="probe"> Kontrollfragen <span class="hint">ab und zu: „Womit vergleichst du das nächste Symbol?“</span></label>
+  <label class="chk"><input type="checkbox" id="disrupt"> Störungen <span class="hint">kurze Ablenkung mitten in der Runde, danach Reihe halten oder neu aufbauen</span></label>
+  <label class="chk"><input type="checkbox" id="metro"> Takt-Hilfe <span class="hint">leiser Klick bei jedem Reiz, hilft beim Mitsprechen</span></label>
+  <label class="chk"><input type="checkbox" id="noise"> Hintergrundlärm <span class="hint">Rauschen und Brummen, auch im Prüfungsmodus</span></label>
+  </details>
+
+  <details class="opt"><summary>Prüfung und Tagesrunde</summary>
+  <p class="note">Prüfung: mehrere Durchläufe hintereinander, Regel wechselt, keine Rückmeldung, immer mit Variation. Tagesrunde: Aufwärmen, zwei Kernblöcke, ein variierter Block, ein Prüfungsblock.</p>
+  <label for="exRuns">Durchläufe pro Prüfung</label>
+  <div class="f"><input type="range" id="exRuns" min="1" max="6" step="1"><input type="number" id="exRunsN" min="1" max="6"></div>
+  <label for="exMin">Kleinste Regel in der Prüfung</label>
+  <div class="f"><input type="range" id="exMin" min="1" max="6" step="1"><input type="number" id="exMinN" min="1" max="6"></div>
+  <label for="exMax">Grösste Regel in der Prüfung</label>
+  <div class="f"><input type="range" id="exMax" min="1" max="6" step="1"><input type="number" id="exMaxN" min="1" max="6"></div>
+  </details>
 </section>
 
 <section class="card wide" id="res" hidden aria-live="polite"></section>
 
 <section class="card wide">
+  <h2>Fortschritt</h2>
+  <p class="note">Pro Tag die höchste Regel, die du mit mindestens 80 % (ausgewogen) geschafft hast. Trag ab und zu ein Ergebnis aus der offiziellen App ein, damit du siehst, ob der Trainer-Fortschritt im echten Test ankommt.</p>
+  <div class="legend"><span><i style="background:#1f6fc2"></i>Trainer</span><span><i style="background:#ff5a1f;border-radius:2px"></i>Offizielle App</span></div>
+  <div class="chart" id="chart"></div>
+  <div class="inl"><label>Datum<input type="date" id="oD"></label><label>Regel N<input type="number" id="oN" min="1" max="6" value="3"></label><label>Richtig %<input type="number" id="oP" min="0" max="100" value="70"></label><button id="oAdd">Offizielles Ergebnis eintragen</button></div>
+  <p class="note" id="oList"></p>
+</section>
+
+<section class="card wide">
+  <h2>Codewörter und Benenn-Drill</h2>
+  <p class="note">Jede Farbe bekommt eine Vorsilbe, jede Form ein Kurzwort. Rot und Stern wird so zu einem Wort wie „Ro-Stern“. Wähle Wörter, die nicht ähnlich klingen. Gespeichert nur in diesem Browser.</p>
+  <div class="codes" id="codesCol"></div>
+  <div class="codes" id="codesSh" style="margin-top:8px"></div>
+  <h3>Benenn-Drill</h3>
+  <p class="note">Symbol erscheint, du sagst leise das Codewort und tippst auf „Benannt“ (oder Leertaste). Ziel: unter 0,5 s pro Symbol. Mit fremden Symbolen übst du, in Sekunden selbst Wörter zu bilden.</p>
+  <div class="row"><select id="drSet" style="width:auto"><option value="sym">Test-Symbole</option><option value="nov">Fremde Symbole</option></select><label class="chk" style="margin:0"><input type="checkbox" id="drShow" checked> Codewort danach zeigen</label></div>
+  <div class="drill" id="drill"><div class="msg">20 Symbole pro Durchgang</div></div>
+  <div class="row"><button class="primary" id="drGo">Drill starten</button><button id="drNext" disabled>Benannt</button></div>
+  <div id="drRes" class="small"></div>
+</section>
+
+<section class="card wide">
   <h2>Verlauf</h2>
-  <div class="scroll"><table><thead><tr><th>Datum</th><th>Regel</th><th>Reize</th><th class="n">Zeit</th><th class="n">Anzeige</th><th class="n">Richtig</th><th class="n">Ø Reaktion</th></tr></thead><tbody id="hist"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Datum</th><th>Art</th><th>Regel</th><th>Reize</th><th class="n">Zeit</th><th class="n">Anzeige</th><th class="n">Richtig</th><th class="n">Ausgewogen</th><th class="n">Ø Reaktion</th></tr></thead><tbody id="hist"></tbody></table></div>
   <p class="note" id="histNote"></p>
   <button id="clr">Verlauf löschen</button>
+</section>
+
+<section class="card wide">
+  <details><summary><h2 style="margin:0">Methode in Kürze</h2></summary>
+  <ol>
+  <li><b>Ein Wort pro Symbol:</b> Farbe und Form zu einem Codewort verbinden. Fallen mit gleicher Form, aber anderer Farbe sind dann automatisch ein anderes Wort.</li>
+  <li><b>Reihe von N halten:</b> Die letzten N Codewörter als Reihe sprechen, wie eine Telefonnummer.</li>
+  <li><b>Platz für Platz vergleichen:</b> Das neue Symbol mit Platz 1 der alten Reihe vergleichen, sofort antworten, es wird Platz 1 der neuen Reihe. Dann Platz 2 und so weiter. Ist die neue Reihe voll, fällt die alte weg.</li>
+  <li><b>Faden verloren?</b> Nicht grübeln. Die nächsten N Symbole nur sammeln und neu aufbauen.</li>
+  <li><b>Üben:</b> Auf der Stufe bleiben, wo du 80–85 % triffst. Zuerst genau, dann schnell. Täglich 15–20 Minuten. In der letzten Woche vor allem im Prüfungsmodus.</li>
+  </ol></details>
 </section>
 </main>
 <script src="log.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* Datenerhalt: einmalige Sicherung vor der ersten Nutzung dieser Version. Bestehende Schlüssel bleiben unverändert. */
+const VER=3;
+try{if(+(localStorage.getItem('nb-ver')||0)<VER){
+ if(localStorage.getItem('nb-backup-v1')==null){const o={d:Date.now(),keys:{}};for(const k of ['nb-set2','nb-hist','sphair-lvl-VMC','sphair-log']){const v=localStorage.getItem(k);if(v!=null)o.keys[k]=v}localStorage.setItem('nb-backup-v1',JSON.stringify(o))}
+ localStorage.setItem('nb-ver',String(VER))}}catch(e){}
+
 const PRESETS=[
  {k:'Einstieg',n:1,dec:4,show:2,len:20,pm:30},
  {k:'Leicht',n:2,dec:3.5,show:1.5,len:25,pm:30},
  {k:'Mittel',n:2,dec:2.5,show:1,len:30,pm:30},
  {k:'Schwer',n:3,dec:2,show:0.8,len:40,pm:30},
  {k:'Sehr schwer',n:4,dec:1.5,show:0.5,len:40,pm:30}];
-const DEF={n:1,dec:4,show:2,len:20,pm:30,lure:30,nc:3,type:'sym',mode:'yn',adv:true,fbk:true,auto:false};
+const DEF={n:1,dec:4,show:2,len:20,pm:30,lure:30,nc:3,type:'sym',mode:'yn',adv:true,fbk:true,auto:false,
+ lureC:0,lureNb:0,vary:false,scaf:'off',codeHint:false,probe:false,disrupt:false,metro:false,noise:false,exRuns:3,exMin:2,exMax:4};
+const TARGET_DEC=1.5;
 const LET='BCDFGHKLMNPRST'.split(''),NUM='123456789'.split('');
 const SH=['<circle cx="50" cy="50" r="38"/>','<rect x="14" y="14" width="72" height="72" rx="4"/>','<polygon points="50,10 92,86 8,86"/>','<polygon points="50,6 94,50 50,94 6,50"/>',
  '<polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38"/>','<path d="M38 8h24v30h30v24H62v30H38V62H8V38h30z"/>','<polygon points="28,10 72,10 94,50 72,90 28,90 6,50"/>','<path d="M50 8a42 42 0 1 1 0 84a42 42 0 1 1 0-84zm0 20a22 22 0 1 0 0 44a22 22 0 1 0 0-44z" fill-rule="evenodd"/>'];
 const SY=[['s','<circle cx="50" cy="50" r="36"/>'],['s','<rect x="16" y="16" width="68" height="68"/>'],['s','<polygon points="50,14 88,82 12,82"/>'],['s','<polygon points="50,10 90,50 50,90 10,50"/>'],['s','<path d="M40 12h20v28h28v20H60v28H40V60H12V40h28z"/>'],['s','<polygon points="30,12 70,12 90,50 70,88 30,88 10,50"/>'],
  ['f','<path d="M50 6a44 44 0 1 1 0 88a44 44 0 1 1 0-88zm0 22a22 22 0 1 0 0 44a22 22 0 1 0 0-44z" fill-rule="evenodd"/>'],['f','<polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38"/>'],['f','<path d="M50 8L92 50L50 92L8 50z M50 30L30 50L50 70L70 50z" fill-rule="evenodd"/>'],['f','<path d="M20 10h60l-30 40l30 40H20l30-40z"/>'],['f','<path d="M50 8a42 42 0 0 1 0 84a21 21 0 0 1 0-42a21 21 0 0 0 0-42z"/>'],['f','<path d="M10 40h30V10h20v30h30v20H60v30H40V60H10z M44 44v12h12V44z" fill-rule="evenodd"/>']];
 const COL=['#111111','#e00000','#1d4fd8','#0a8a3a'];
+const PALV=[['#111111','#2b2b2b','#3a3a3a'],['#e00000','#c81e1e','#f0362d'],['#1d4fd8','#2563eb','#1e40af'],['#0a8a3a','#15a046','#047857']];
+const CNAME=['Schwarz','Rot','Blau','Grün'];
+const SNAME=['Kreis','Box','Drei','Raute','Kreuz','Sechs','Ring','Stern','Rahmen','Uhr','Mond','Plus'];
 const POOL={pos:9,let:LET.length,num:NUM.length,shape:SH.length};
-const TNAME={sym:'Symbole',pos:'Position',let:'Buchstaben',num:'Zahlen',shape:'Formen'};
-let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('nb-set2')||'{}'))}catch(e){S={...DEF}}
-const save=()=>{try{localStorage.setItem('nb-set2',JSON.stringify(S))}catch(e){}};
-const pairs=['n','dec','show','len','pm','lure','nc'];
-function sync(){for(const k of pairs){$(k).value=S[k];$(k+'N').value=S[k]}$('type').value=S.type;$('mode').value=S.mode;$('adv').checked=S.adv;$('fbk').checked=S.fbk;$('auto').checked=S.auto;
- $('sN').textContent=S.n+'-back';
- $('modeNote').textContent=S.mode==='yn'?'Tasten: J = Ja (identisch), F = Nein. Identisch heisst gleiche Form und gleiche Farbe. Die ersten '+S.n+' Reize musst du dir nur merken.':'Taste J oder Knopf „Gleich“ nur drücken, wenn der Reiz gleich ist wie vor '+S.n+' Schritten. Sonst nichts tun.';
+const TNAME={sym:'Symbole',nov:'Fremde Symbole',pos:'Position',let:'Buchstaben',num:'Zahlen',shape:'Formen'};
+const KNAME={T:'Treffer („gleich“)',X:'Normales „nicht gleich“',F:'Form-Falle',C:'Farb-Falle',N:'Nachbar-Falle'};
+const isSym=t=>t==='sym'||t==='nov';
+const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const r1=x=>Math.round(x*10)/10,cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let S=Object.assign({},DEF,LS.get('nb-set2',{}));
+const save=()=>LS.set('nb-set2',S);
+let CODES=Object.assign({col:['Scha','Ro','Bla','Grü'],sh:SNAME.slice()},LS.get('nb-codes',{}));
+const codeOf=v=>(CODES.col[v%4]||CNAME[v%4])+'-'+(CODES.sh[Math.floor(v/4)]||SNAME[Math.floor(v/4)]);
+
+/* ---------- Fremde Symbole erzeugen ---------- */
+function pts(a){return a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}
+function genShapes(k){const out=[],seen=new Set();let guard=0;
+ while(out.length<k&&guard++<400){const t=RI(0,3),rot=R(0,Math.PI*2),fill=Math.random()<.5?'f':'s';let sig,svg;
+  if(t===0){const m=RI(3,8);sig='p'+m+fill;const a=[];for(let i=0;i<m;i++){const w=rot+i*2*Math.PI/m;a.push([50+40*Math.cos(w),50+40*Math.sin(w)])}svg=`<polygon points="${pts(a)}"/>`}
+  else if(t===1){const m=RI(4,8),ir=R(.35,.6);sig='s'+m+fill+(ir>.47?'w':'n');const a=[];for(let i=0;i<m*2;i++){const w=rot+i*Math.PI/m,rr=i%2?40*ir:42;a.push([50+rr*Math.cos(w),50+rr*Math.sin(w)])}svg=`<polygon points="${pts(a)}"/>`}
+  else if(t===2){const m=RI(5,8);sig='b'+out.length;const ang=[];for(let i=0;i<m;i++)ang.push(R(0,Math.PI*2));ang.sort((x,y)=>x-y);svg=`<polygon points="${pts(ang.map(w=>{const rr=R(18,44);return[50+rr*Math.cos(w),50+rr*Math.sin(w)]}))}"/>`}
+  else{let cells=new Set([4]);const nb=c=>[c-3,c+3,c%3?c-1:-1,c%3<2?c+1:-1].filter(x=>x>=0&&x<9);const want=RI(3,6);
+   while(cells.size<want){const c=pick([...cells]);cells.add(pick(nb(c)))}if(want===4&&[[0,1,3,4],[1,2,4,5],[3,4,6,7],[4,5,7,8]].some(q=>q.every(x=>cells.has(x))))continue;sig='g'+[...cells].sort().join('')+fill;
+   svg=[...cells].map(c=>`<rect x="${8+(c%3)*28}" y="${8+Math.floor(c/3)*28}" width="28" height="28"/>`).join('');fill==='s'&&(svg=`<g>${svg}</g>`)}
+  if(seen.has(sig))continue;seen.add(sig);out.push([fill,svg])}
+ return out}
+
+function symSVG(v,ctx){const shapes=(ctx&&ctx.shapes)||SY,pal=(ctx&&ctx.pal)||COL;const sh=shapes[Math.floor(v/4)],c=pal[v%4];
+ return `<svg viewBox="0 0 100 100" ${sh[0]==='s'?`fill="none" stroke="${c}" stroke-width="9" stroke-linejoin="miter"`:`fill="${c}"`}>${sh[1]}</svg>`}
+function itemHTML(v,c,ctx){if(c.type==='pos')return'<div class="grid" style="width:60%">'+Array.from({length:9},(_,i)=>`<div class="${i===v?'on':''}"></div>`).join('')+'</div>';
+ if(isSym(c.type))return symSVG(v,ctx);if(c.type==='let')return`<span>${LET[v]}</span>`;if(c.type==='num')return`<span>${NUM[v]}</span>`;
+ return`<svg viewBox="0 0 100 100" fill="#1f6fc2">${SH[v]}</svg>`}
+
+/* ---------- Einstellungen ---------- */
+const pairs=['n','dec','show','len','pm','lure','lureC','lureNb','nc','exRuns','exMin','exMax'];
+const checks=['adv','fbk','auto','vary','codeHint','probe','disrupt','metro','noise'];
+function sync(){for(const k of pairs){$(k).value=S[k];$(k+'N').value=S[k]}$('type').value=S.type;$('mode').value=S.mode;$('scafSel').value=S.scaf;
+ for(const k of checks)$(k).checked=!!S[k];
+ if(!run)$('sN').textContent=S.n+'-back';
+ $('modeNote').textContent=S.mode==='yn'?'Tasten: J = Ja (identisch), F = Nein. Auf dem Handy auch wischen: rechts = Ja, links = Nein. Identisch heisst gleiche Form und gleiche Farbe. Die ersten '+S.n+' Reize musst du dir nur merken.':'Taste J oder Knopf „Gleich“ nur drücken, wenn der Reiz gleich ist wie vor '+S.n+' Schritten. Sonst nichts tun.';
  $('no').hidden=S.mode==='go';
- for(const k of ['lure','nc']){$(k).closest('.f').hidden=S.type!=='sym';$(k).closest('.f').previousElementSibling.hidden=S.type!=='sym'}
- $('scope').classList.toggle('white',S.type==='sym');}
-for(const k of pairs){const set=v=>{const el=$(k);v=Math.min(+el.max,Math.max(+el.min,+v||+el.min));S[k]=v;save();sync()};
+ for(const k of ['lure','lureC','nc']){$(k).closest('.f').hidden=!isSym(S.type);$(k).closest('.f').previousElementSibling.hidden=!isSym(S.type)}
+ $('scope').classList.toggle('white',isSym(S.type))}
+for(const k of pairs){const set=v=>{const el=$(k);v=Math.min(+el.max,Math.max(+el.min,+v||+el.min));S[k]=v;
+  if(k==='exMin'&&S.exMax<v)S.exMax=v;if(k==='exMax'&&S.exMin>v)S.exMin=v;save();sync()};
  $(k).addEventListener('input',e=>set(e.target.value));$(k+'N').addEventListener('change',e=>set(e.target.value))}
 $('type').onchange=e=>{S.type=e.target.value;save();sync()};$('mode').onchange=e=>{S.mode=e.target.value;save();sync()};
-for(const k of ['adv','fbk','auto'])$(k).onchange=e=>{S[k]=e.target.checked;save()};
+$('scafSel').onchange=e=>{S.scaf=e.target.value;save()};
+for(const k of checks)$(k).onchange=e=>{S[k]=e.target.checked;save()};
 $('presets').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}">${p.k}</button>`).join('');
 $('presets').onclick=e=>{const b=e.target.closest('button');if(!b||run)return;const p=PRESETS[b.dataset.i];Object.assign(S,{n:p.n,dec:p.dec,show:p.show,len:p.len,pm:p.pm});save();sync()};
+function lock(on){for(const el of document.querySelectorAll('#set input,#set select,#set button'))el.disabled=on;
+ $('start').disabled=on&&!waiting;$('exam').disabled=on;$('day').disabled=on;$('stop').disabled=!on;$('drGo').disabled=on}
 
-function render(v){const view=$('view');
- if(v==null){view.innerHTML=S.type==='pos'?'<div class="grid">'+'<div></div>'.repeat(9)+'</div>':'';return}
- if(S.type==='pos')view.innerHTML='<div class="grid">'+Array.from({length:9},(_,i)=>`<div class="${i===v?'on':''}"></div>`).join('')+'</div>';
- else if(S.type==='sym'){const sh=SY[Math.floor(v/4)],c=COL[v%4];view.innerHTML=`<div class="sym"><svg viewBox="0 0 100 100" ${sh[0]==='s'?`fill="none" stroke="${c}" stroke-width="9" stroke-linejoin="miter"`:`fill="${c}"`}>${sh[1]}</svg></div>`}
- else if(S.type==='let')view.innerHTML=`<div class="sym">${LET[v]}</div>`;
- else if(S.type==='num')view.innerHTML=`<div class="sym">${NUM[v]}</div>`;
- else view.innerHTML=`<div class="sym"><svg viewBox="0 0 100 100" fill="currentColor">${SH[v]}</svg></div>`;}
+/* ---------- Ton: Takt-Hilfe und Hintergrundlärm ---------- */
+let AC=null,noiseNode=null;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function click(){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.frequency.value=1100;g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.05);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.06)}
+function noiseOn(){const a=ac();if(!a||noiseNode)return;const len=a.sampleRate*2,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);let last=0;
+ for(let i=0;i<len;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3.5}
+ const src=a.createBufferSource();src.buffer=b;src.loop=true;const g=a.createGain();g.gain.value=.25;const o=a.createOscillator();o.frequency.value=95;const og=a.createGain();og.gain.value=.025;
+ src.connect(g).connect(a.destination);o.connect(og).connect(a.destination);src.start();o.start();noiseNode={src,o}}
+function noiseOff(){if(noiseNode){try{noiseNode.src.stop();noiseNode.o.stop()}catch(e){}noiseNode=null}}
 
-function rnd(){if(S.type==='sym')return Math.floor(Math.random()*SY.length)*4+Math.floor(Math.random()*S.nc);return Math.floor(Math.random()*POOL[S.type])}
-function makeSeq(){const n=S.n,total=n+S.len,seq=[],match=[];
- const nm=Math.round(S.len*S.pm/100),flags=Array(S.len).fill(false).map((_,i)=>i<nm);
- for(let i=flags.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[flags[i],flags[j]]=[flags[j],flags[i]]}
- for(let i=0;i<total;i++){if(i<n){seq.push(rnd());match.push(null);continue}
-  const m=flags[i-n],p=seq[i-n];let v;if(m)v=p;
-  else if(S.type==='sym'&&S.nc>1&&Math.random()*100<S.lure){do{v=Math.floor(p/4)*4+Math.floor(Math.random()*S.nc)}while(v===p)}
-  else{do{v=rnd()}while(v===p||(S.type==='sym'&&Math.floor(v/4)===Math.floor(p/4)&&S.nc>1&&S.lure<100&&Math.random()<.7))}
-  seq.push(v);match.push(m)}
- return{seq,match}}
+/* ---------- Ablauf: Sitzung aus Blöcken ---------- */
+let sess=null,run=null,waiting=false,tShow,tEnd,tGap,raf;
+function blockCfg(over){const c=Object.assign({},S,over||{});
+ if(c.vary){c.pm=cl(Math.round((S.pm+R(-10,10))/5)*5,15,50);c.dec=r1(cl(c.dec*R(.85,1.15),.5,10));c.show=r1(cl(c.show*R(.85,1.15),.2,10));
+  if(isSym(c.type)){if(c.lure+c.lureC+c.lureNb===0){c.lure=RI(2,6)*5;c.lureC=RI(0,3)*5;c.lureNb=RI(0,3)*5}else{for(const k of ['lure','lureC','lureNb'])c[k]=cl(c[k]+RI(-2,2)*5,0,60)}
+   if(c.nc>1)c.nc=cl(c.nc+RI(-1,1),2,4)}else c.lureNb=c.lureNb?cl(c.lureNb+RI(-2,2)*5,0,60):RI(0,3)*5;
+  c.jit=true}
+ if(c.scaf==='auto'){const st=LS.get('nb-stage',{lvl:0,ok:0});c.scafAuto=true;c.scaf=['full','place','off'][cl(st.lvl,0,2)]}
+ return c}
+function ctxFor(c){const ctx={shapes:SY,pal:COL,sub:SY.map((_,i)=>i),scale:1};
+ if(c.type==='nov'){ctx.shapes=genShapes(12);ctx.sub=ctx.shapes.map((_,i)=>i)}
+ if(c.vary&&isSym(c.type)){ctx.pal=PALV.map(a=>pick(a));if(c.type==='sym')ctx.sub=shuffle(SY.map((_,i)=>i)).slice(0,RI(8,12));ctx.scale=R(.8,1.08)}
+ return ctx}
+function rnd(c,ctx){if(isSym(c.type))return pick(ctx.sub)*4+Math.floor(Math.random()*c.nc);return Math.floor(Math.random()*POOL[c.type])}
+function classify(seq,i,n,t,nc){const v=seq[i],p=seq[i-n];if(v===p)return'T';
+ if((i-n-1>=0&&v===seq[i-n-1])||(n>=2&&v===seq[i-n+1]))return'N';
+ if(isSym(t)){if(Math.floor(v/4)===Math.floor(p/4))return'F';if(nc>1&&v%4===p%4)return'C'}return'X'}
+function makeSeq(c,ctx){const n=c.n,total=n+c.len,seq=[];
+ const nm=Math.round(c.len*c.pm/100),flags=shuffle(Array(c.len).fill(false).map((_,i)=>i<nm));const sym=isSym(c.type);
+ for(let i=0;i<total;i++){if(i<n){seq.push(rnd(c,ctx));continue}
+  const p=seq[i-n];let v=null;
+  if(flags[i-n])v=p;
+  else{const r=Math.random()*100,lf=sym&&c.nc>1?c.lure:0,lc=sym&&ctx.sub.length>1?c.lureC:0;
+   const nbs=[i-n-1>=0?seq[i-n-1]:null,n>=2?seq[i-n+1]:null].filter(x=>x!=null&&x!==p);
+   if(r<lf){do{v=Math.floor(p/4)*4+Math.floor(Math.random()*c.nc)}while(v===p)}
+   else if(r<lf+lc){let g=0;do{v=pick(ctx.sub)*4+p%4}while(Math.floor(v/4)===Math.floor(p/4)&&g++<50)}
+   else if(r<lf+lc+c.lureNb&&nbs.length)v=pick(nbs);
+   else{let g=0;do{v=rnd(c,ctx)}while(g++<60&&(v===p||nbs.includes(v)||(sym&&Math.floor(v/4)===Math.floor(p/4)&&c.nc>1&&Math.random()<.7)))
+    if(v===p)do{v=rnd(c,ctx)}while(v===p)}}
+  seq.push(v)}
+ const kind=seq.map((_,i)=>i<n?null:classify(seq,i,n,c.type,c.nc));
+ return{seq,kind}}
 
-let run=null,tShow,tEnd,raf;
-function start(){if(run)return;const{seq,match}=makeSeq();
- run={seq,match,i:-1,ok:0,hit:0,miss:0,fa:0,cr:0,slow:0,rts:[],answered:false,t0:0,cfg:{...S}};
- $('res').hidden=true;$('start').disabled=true;$('stop').disabled=false;$('msg').textContent='';
- for(const el of document.querySelectorAll('#presets button,main input,main select'))el.disabled=true;$('clr').disabled=false;
- render(null);$('scope').classList.toggle('white',S.type==='sym');$('view').innerHTML=`<div class="rule">${S.n}-Back</div>`;setTimeout(()=>{render(null);setTimeout(next,500)},1800)}
-function next(){if(!run)return;run.i++;const r=run;
- if(r.i>=r.seq.length)return finish();
+function startSession(kind){if(run)return;
+ if(sess){if(waiting){waiting=false;startBlock()}return}
+ const blocks=[];
+ if(kind==='free')blocks.push({label:'Training',make:()=>blockCfg()});
+ else if(kind==='exam'){let last=0;for(let k=0;k<S.exRuns;k++){let n,g=0;do{n=RI(S.exMin,S.exMax)}while(n===last&&S.exMax>S.exMin&&g++<20);last=n;
+   blocks.push({label:'Prüfung',exam:true,make:(nn=>()=>blockCfg({n:nn,vary:true,fbk:false,scaf:'off',codeHint:false,probe:false,disrupt:false,metro:false}))(n)})}}
+ else{blocks.push({label:'Aufwärmen',make:()=>blockCfg({n:Math.max(1,S.n-1),dec:r1(Math.min(10,S.dec+1)),vary:false,fbk:true,disrupt:false})});
+  blocks.push({label:'Kern 1',adapt:true,make:()=>blockCfg({vary:false})});
+  blocks.push({label:'Kern 2',adapt:true,make:()=>blockCfg({vary:false})});
+  blocks.push({label:'Variation',make:()=>blockCfg({vary:true})});
+  blocks.push({label:'Prüfung',exam:true,make:()=>blockCfg({vary:true,fbk:false,scaf:'off',codeHint:false,probe:false,disrupt:false,metro:false})});}
+ sess={kind,blocks,bi:0,res:[]};$('res').hidden=true;startBlock()}
+function startBlock(){const b=sess.blocks[sess.bi],c=b.make();c.exam=!!b.exam;const ctx=ctxFor(c);const{seq,kind}=makeSeq(c,ctx);
+ const judged=[];for(let i=c.n;i<seq.length;i++)judged.push(i);
+ const probes=new Set(),dis=new Set();
+ if(c.probe&&c.n>=2){const k=Math.max(1,Math.floor(c.len/12));const cand=shuffle(judged.filter(i=>i>c.n+1&&i<seq.length-2));for(const i of cand.slice(0,k))probes.add(i)}
+ if(c.disrupt){const k=c.len>=30?2:1;const cand=shuffle(judged.filter(i=>i>c.n*2+2&&i<seq.length-c.n*2));for(const i of cand.slice(0,k))dis.add(i)}
+ run={c,ctx,seq,kind,i:-1,ok:0,hit:0,miss:0,fa:0,cr:0,slow:0,rts:[],said:[],rt:[],answered:false,t0:0,probes,dis,post:new Set(),pr:{n:0,ok:0},
+  off:seq.map(()=>c.vary?[R(-8,8),R(-8,8)]:[0,0]),block:b};
+ lock(true);$('start').disabled=true;$('msg').textContent='';$('fb').textContent='';
+ $('sMode').textContent=b.label+(sess.blocks.length>1?' '+(sess.bi+1)+'/'+sess.blocks.length:'');$('sN').textContent=c.n+'-back';$('sOk').textContent='0';$('sI').textContent='0 / '+c.len;
+ if(c.noise)noiseOn();if(c.metro)ac();
+ render(null);$('scope').classList.toggle('white',isSym(c.type));$('view').innerHTML=`<div class="rule">${c.n}-Back</div>`;scaf(-1);
+ tGap=setTimeout(()=>{render(null);tGap=setTimeout(next,500)},1800)}
+
+function render(v){const view=$('view'),c=run?run.c:S;$('scope').classList.remove('gray');
+ if(v==null){view.innerHTML=c.type==='pos'?'<div class="grid">'+'<div></div>'.repeat(9)+'</div>':'';return}
+ if(c.type==='pos'){view.innerHTML='<div class="grid">'+Array.from({length:9},(_,i)=>`<div class="${i===v?'on':''}"></div>`).join('')+'</div>';return}
+ if(isSym(c.type)){const o=run.off[run.i]||[0,0];view.innerHTML=`<div class="sym" style="transform:translate(${o[0]}%,${o[1]}%) scale(${run.ctx.scale})">${symSVG(v,run.ctx)}</div>`+(c.codeHint&&c.type==='sym'?`<div class="code">${esc(codeOf(v))}</div>`:'');return}
+ if(c.type==='let')view.innerHTML=`<div class="sym">${LET[v]}</div>`;
+ else if(c.type==='num')view.innerHTML=`<div class="sym">${NUM[v]}</div>`;
+ else view.innerHTML=`<div class="sym"><svg viewBox="0 0 100 100" fill="currentColor">${SH[v]}</svg></div>`}
+
+function scaf(i){const el=$('scaf');if(!run||run.c.scaf==='off'||run.c.exam){el.hidden=true;return}const n=run.c.n;el.hidden=false;
+ if(i<0){el.innerHTML='<div class="plc">Reihe 1 aufbauen</div>';return}
+ const build=i<n,place=(i%n)+1,row=Math.floor(i/n)+1;
+ if(run.c.scaf==='place'){el.innerHTML=`<div class="plc">${build?'Merken: Platz '+place+' von '+n:'Platz '+place+' von '+n}</div>`;return}
+ el.style.setProperty('--n',n);
+ const top=build?'':`<div class="rw"><span>Reihe ${row-1}</span>${Array.from({length:n},(_,k)=>`<div class="bx ${k+1===place?'cmp':''}">${k+1}</div>`).join('')}</div>`;
+ const bot=`<div class="rw"><span>Reihe ${row}</span>${Array.from({length:n},(_,k)=>`<div class="bx ${k+1<=place?'fill':''}">${k+1}</div>`).join('')}</div>`;
+ el.innerHTML=top+bot+`<div class="plc">${build?'Merken: Platz '+place:'Vergleichen mit Platz '+place+' der Reihe '+(row-1)}</div>`}
+
+function next(){if(!run)return;const r=run,c=r.c;
+ if(r.dis.has(r.i+1)&&!r.disDone){r.disDone=r.i+1;return disrupt()}
+ r.i++;r.disDone=0;
+ if(r.i>=r.seq.length)return finishBlock();
  r.answered=false;$('fb').textContent='';$('fb').className='fb';
- const judged=r.match[r.i]!==null;
- $('sI').textContent=Math.max(0,r.i-S.n+1)+' / '+S.len;
- $('msg').textContent=judged?'':'Merken ('+(r.i+1)+' von '+S.n+')';
+ const judged=r.kind[r.i]!==null;
+ $('sI').textContent=Math.max(0,r.i-c.n+1)+' / '+c.len;
+ $('msg').textContent=judged?'':(c.scaf==='off'||c.exam?'Merken ('+(r.i+1)+' von '+c.n+')':'');
  $('yes').disabled=!judged;$('no').disabled=!judged;
- render(r.seq[r.i]);r.t0=performance.now();
- const showMs=S.show*1000,decMs=judged?S.dec*1000:Math.max(showMs,900);
+ render(r.seq[r.i]);scaf(r.i);r.t0=performance.now();if(c.metro)click();
+ const showMs=c.show*1000,decMs=judged?c.dec*1000:Math.max(showMs,900);
  tShow=setTimeout(()=>render(null),Math.min(showMs,decMs));
  tEnd=setTimeout(()=>timeout(),decMs);
  cancelAnimationFrame(raf);const bar=$('bar');
  const tick=()=>{const p=Math.min(1,(performance.now()-r.t0)/decMs);bar.style.width=(judged?100-p*100:0)+'%';if(p<1&&!r.answered)raf=requestAnimationFrame(tick)};tick()}
-function feedback(ok,txt){if(!S.fbk)return;const f=$('fb');f.textContent=txt;f.className='fb '+(ok?'ok':'bad')}
-function answer(saidSame){const r=run;if(!r||r.answered||r.match[r.i]===null)return;
- r.answered=true;const rt=performance.now()-r.t0,m=r.match[r.i],ok=saidSame===m;r.rts.push(rt);
+function gap(base){return base+(run&&run.c.jit?R(0,450):0)}
+function feedback(ok,txt){if(!run||!run.c.fbk||run.c.exam)return;const f=$('fb');f.textContent=txt;f.className='fb '+(ok?'ok':'bad')}
+function answer(saidSame){const r=run;if(!r||r.answered||r.i<0||r.kind[r.i]===null||r.inProbe)return;
+ r.answered=true;const rt=performance.now()-r.t0,m=r.kind[r.i]==='T',ok=saidSame===m;r.rts.push(rt);r.said[r.i]=saidSame;r.rt[r.i]=rt;
  if(ok){r.ok++;m?r.hit++:r.cr++}else{m?r.miss++:r.fa++}
  $('sOk').textContent=r.ok;feedback(ok,ok?'Richtig':'Falsch');
  $('yes').disabled=$('no').disabled=true;
- if(S.adv){clearTimeout(tEnd);clearTimeout(tShow);setTimeout(()=>{render(null);setTimeout(next,250)},S.fbk?350:120)}}
+ if(r.c.adv){clearTimeout(tEnd);clearTimeout(tShow);const fbOn=r.c.fbk&&!r.c.exam;tGap=setTimeout(()=>{render(null);tGap=setTimeout(after,gap(250))},fbOn?350:120)}}
 function timeout(){const r=run;if(!r)return;clearTimeout(tShow);render(null);
- if(r.match[r.i]!==null&&!r.answered){r.answered=true;const m=r.match[r.i];
-  if(S.mode==='go'){if(m){r.miss++;feedback(false,'Verpasst')}else{r.ok++;r.cr++}}
-  else{r.slow++;m?r.miss++:r.fa++;feedback(false,'Zu langsam')}
-  $('sOk').textContent=r.ok}
- $('yes').disabled=$('no').disabled=true;setTimeout(next,S.fbk?450:250)}
-function stop(done){clearTimeout(tShow);clearTimeout(tEnd);cancelAnimationFrame(raf);
- $('start').disabled=false;$('stop').disabled=true;$('yes').disabled=$('no').disabled=true;
- for(const el of document.querySelectorAll('#presets button,main input,main select'))el.disabled=false;
- if(!done){run=null;render(null);$('msg').textContent='Abgebrochen. Start drückt eine neue Runde.';$('bar').style.width='0'}}
+ if(r.kind[r.i]!==null&&!r.answered){r.answered=true;const m=r.kind[r.i]==='T';
+  if(r.c.mode==='go'){r.said[r.i]=false;if(m){r.miss++;feedback(false,'Verpasst')}else{r.ok++;r.cr++}}
+  else{r.slow++;r.said[r.i]=null;m?r.miss++:r.fa++;feedback(false,'Zu langsam')}
+  $('sOk').textContent=r.ok;$('yes').disabled=$('no').disabled=true;tGap=setTimeout(after,gap(r.c.fbk&&!r.c.exam?450:250));return}
+ $('yes').disabled=$('no').disabled=true;tGap=setTimeout(after,gap(150))}
+function after(){const r=run;if(!r)return;if(r.probes.has(r.i)&&r.i+1<r.seq.length){r.probes.delete(r.i);return probe()}next()}
+
+/* Kontrollfrage: womit wird das nächste Symbol verglichen? */
+function probe(){const r=run,c=r.c,t=r.i+1-c.n,correct=r.seq[t];r.inProbe=true;$('scaf').hidden=true;cancelAnimationFrame(raf);$('bar').style.width='0';
+ const pool=[r.seq[t-1],r.seq[t+1],r.seq[r.i],r.seq[t-2]].filter(x=>x!=null&&x!==correct);
+ if(isSym(c.type)){pool.push(Math.floor(correct/4)*4+((correct%4)+1)%Math.max(2,c.nc));pool.push(pick(r.ctx.sub)*4+correct%4)}
+ const opts=[correct];for(const x of shuffle(pool)){if(opts.length>=4)break;if(!opts.includes(x))opts.push(x)}
+ let g=0;while(opts.length<4&&g++<50){const x=rnd(c,r.ctx);if(!opts.includes(x))opts.push(x)}
+ shuffle(opts);$('msg').textContent='';
+ $('view').innerHTML=`<div class="probe"><p>Kontrollfrage: Mit welchem Symbol vergleichst du das nächste?</p><div class="ch">${opts.map((v,k)=>`<button data-v="${v}">${itemHTML(v,c,r.ctx)}<kbd>${k+1}</kbd></button>`).join('')}</div></div>`;
+ const bs=[...$('view').querySelectorAll('.probe button')];
+ const choose=b=>{if(!r.inProbe)return;const ok=+b.dataset.v===correct;r.pr.n++;if(ok)r.pr.ok++;
+  for(const x of bs){if(+x.dataset.v===correct)x.classList.add('ok');else if(x===b)x.classList.add('bad')}
+  r.inProbe=false;r.probeKeys=null;setTimeout(()=>{if(run!==r)return;render(null);setTimeout(next,400)},ok?600:1400)};
+ bs.forEach(b=>b.onclick=()=>choose(b));r.probeKeys=k=>bs[k]&&choose(bs[k])}
+
+/* Störung: kurze visuelle Ablenkung, danach weiter */
+function disrupt(){const r=run,c=r.c;let k=0;$('scope').classList.add('gray');$('msg').textContent='Störung';cancelAnimationFrame(raf);$('bar').style.width='0';
+ const shapes=genShapes(6);const ctx={shapes,pal:COL};
+ const step=()=>{if(run!==r)return;if(k>=6){$('view').innerHTML='';$('msg').textContent='Weiter: Reihe halten oder neu aufbauen';
+   for(let j=r.i+1;j<r.i+1+2*c.n&&j<r.seq.length;j++)r.post.add(j);tGap=setTimeout(()=>{$('scope').classList.remove('gray');$('msg').textContent='';next()},900);return}
+  $('view').innerHTML=`<div class="sym" style="opacity:.8">${symSVG(k*4+RI(0,3),ctx)}</div>`;k++;tGap=setTimeout(step,380)};
+ step()}
+
+function clearT(){clearTimeout(tShow);clearTimeout(tEnd);clearTimeout(tGap);cancelAnimationFrame(raf)}
+function stop(){clearT();noiseOff();run=null;sess=null;waiting=false;lock(false);$('start').disabled=false;$('yes').disabled=$('no').disabled=true;
+ render(null);$('scaf').hidden=true;$('msg').textContent='Abgebrochen. Start drückt eine neue Runde.';$('bar').style.width='0';$('sMode').textContent='Training';$('start').firstChild.textContent='Training '}
+
+/* ---------- Auswertung ---------- */
+function z(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];
+ if(p<.02425){const q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ if(p>1-.02425){const q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ const q=p-.5,rr=q*q;return(((((a[0]*rr+a[1])*rr+a[2])*rr+a[3])*rr+a[4])*rr+a[5])*q/(((((b[0]*rr+b[1])*rr+b[2])*rr+b[3])*rr+b[4])*rr+1)}
+function stats(r){const c=r.c,n=c.n,items=[];
+ for(let i=n;i<r.seq.length;i++){const k=r.kind[i],said=r.said[i],ok=said!==undefined&&said!==null?(said===(k==='T')):(c.mode==='go'&&said===false?k!=='T':false);
+  items.push({i,v:r.seq[i],k,said,ok,place:((i-n)%n)+1,post:r.post.has(i),rt:r.rt[i]})}
+ const nT=items.filter(x=>x.k==='T').length,nN=items.length-nT,H=nT?r.hit/nT:0,F=nN?r.fa/nN:0;
+ const bal=Math.round(((nT?H:1)+(nN?1-F:1))/2*100),pct=Math.round(r.ok/c.len*100),chance=Math.round(nN/c.len*100);
+ const dp=r1(z((r.hit+.5)/(nT+1))-z((r.fa+.5)/(nN+1)));
+ const byK={};for(const x of items){const o=byK[x.k]||(byK[x.k]={n:0,e:0});o.n++;if(!x.ok)o.e++}
+ const byP=Array.from({length:n},()=>({n:0,e:0}));for(const x of items){byP[x.place-1].n++;if(!x.ok)byP[x.place-1].e++}
+ const th=[0,1,2].map(t=>{const a=items.slice(Math.floor(t*items.length/3),Math.floor((t+1)*items.length/3));return a.length?Math.round(a.filter(x=>x.ok).length/a.length*100):null});
+ const post=items.filter(x=>x.post),rest=items.filter(x=>!x.post);
+ const rt=r.rts.length?Math.round(r.rts.reduce((a,b)=>a+b,0)/r.rts.length):null;
+ const lureN=['F','C','N'].reduce((s,k)=>s+(byK[k]?byK[k].n:0),0),lureE=['F','C','N'].reduce((s,k)=>s+(byK[k]?byK[k].e:0),0);
+ return{c,items,nT,nN,bal,pct,chance,dp,byK,byP,th,rt,lureRate:lureN?lureE/lureN:0,
+  post:post.length?Math.round(post.filter(x=>x.ok).length/post.length*100):null,rest:rest.length?Math.round(rest.filter(x=>x.ok).length/rest.length*100):null,
+  pr:r.pr,hit:r.hit,miss:r.miss,fa:r.fa,cr:r.cr,slow:r.slow,ctx:r.ctx,seq:r.seq,label:r.block.label}}
+function tip(s){const rate=k=>s.byK[k]&&s.byK[k].n>=3?s.byK[k].e/s.byK[k].n:0,c=s.c,t=[];
+ const miss=s.nT?s.miss/s.nT:0,nb=rate('N'),fo=Math.max(rate('F'),rate('C')),x=rate('X');
+ if(s.slow>c.len*.1)t.push(['Mehr als 10 % zu langsam: Benenne das Symbol sofort beim Erscheinen und antworte, bevor du die Reihe weiterschiebst.',s.slow/c.len]);
+ if(nb>.3)t.push(['Viele Nachbar-Fallen: Du weisst, dass das Symbol vorkam, aber nicht an welchem Platz. Sprich die Reihe im Takt mit und vergleiche strikt mit dem Platz, der dran ist.',nb]);
+ if(fo>.3)t.push(['Viele Form- oder Farb-Fallen: Du vergleichst nur ein Merkmal. Nutze das Codewort konsequent, erst Farbe, dann Form.',fo]);
+ if(miss>.35)t.push(['Viele verpasste Treffer: Die Reihe ist zu schwach. Mit mehr Zeit oder Reihen-Gerüst üben, bis sie sitzt.',miss]);
+ if(c.n>=2){const ps=s.byP.map(p=>p.n?p.e/p.n:0),mx=Math.max(...ps),mi=ps.indexOf(mx),avg=ps.reduce((a,b)=>a+b,0)/ps.length;if(mx>.3&&mx>avg*1.6)t.push([`Platz ${mi+1} der Reihe bricht am häufigsten. Achte auf den Übergang an dieser Stelle.`,mx*.9])}
+ if(s.th[0]!=null&&s.th[2]!=null&&s.th[0]-s.th[2]>=20)t.push(['Gegen Ende lässt es nach: längere Runden üben, um Ausdauer aufzubauen.',.3]);
+ if(s.post!=null&&s.rest!=null&&s.rest-s.post>=25)t.push(['Nach Störungen brichst du ein: sofort neu aufbauen, die nächsten N Symbole nur sammeln.',.3]);
+ t.sort((a,b)=>b[1]-a[1]);return t.length?t[0][0]:(s.bal>=90?'Sauber gelöst. Zeit kürzen oder N erhöhen.':'Keine auffällige Fehlerart. Auf dieser Stufe weiter üben.')}
+function adapt(s){const c=s.c;let txt;
+ if(s.bal>=90){if(S.dec>TARGET_DEC&&s.lureRate<.25){S.dec=r1(Math.max(.5,S.dec*.85));txt='Sehr gut. Nächste Runde: '+S.n+'-back mit '+f1(S.dec)+' s.'}
+  else if(S.dec>TARGET_DEC){txt='Sehr gut, aber noch zu viele Fallen-Fehler. Zeit bleibt, bis die Fallen sitzen.'}
+  else if(S.n<6){S.n=c.n+1;S.dec=r1(Math.min(10,S.dec+1.5));txt='Zielzeit erreicht. Nächste Runde: '+S.n+'-back mit '+f1(S.dec)+' s.'}
+  else txt='Höchste Stufe gemeistert.'}
+ else if(s.bal<70){if(S.dec<6){S.dec=r1(Math.min(10,S.dec*1.25));txt='Nächste Runde etwas leichter: '+f1(S.dec)+' s.'}else if(S.n>1){S.n=S.n-1;txt='Nächste Runde: '+S.n+'-back.'}else txt='Weiter auf dieser Stufe üben.'}
+ else txt='Gute Stufe (70–90 %). Die nächste Runde bleibt gleich.';
+ save();sync();try{window.SphairLog&&SphairLog.setLevel('VMC',S.n)}catch(e){}return txt}
+function stageUpdate(s){const st=LS.get('nb-stage',{lvl:0,ok:0});
+ if(s.bal>=85){st.ok++;if(st.ok>=2&&st.lvl<2){st.lvl++;st.ok=0}}else if(s.bal<65&&st.lvl>0){st.lvl--;st.ok=0}else if(s.bal<85)st.ok=0;
+ LS.set('nb-stage',st);return['Reihen-Gerüst: voll','Reihen-Gerüst: nur Platznummer','Reihen-Gerüst: aus'][st.lvl]}
+
 const f1=x=>x.toLocaleString('de-CH',{maximumFractionDigits:1});
-function finish(){const r=run;stop(true);run=null;$('bar').style.width='0';
- const pct=Math.round(r.ok/S.len*100),rt=r.rts.length?Math.round(r.rts.reduce((a,b)=>a+b,0)/r.rts.length):null;
- const nM=r.hit+r.miss,nN=r.cr+r.fa;
- let tip='';
- if(S.auto){const c=r.cfg;
-  if(pct>=85){if(c.dec>1.2)S.dec=Math.round(Math.max(0.5,c.dec*0.85)*10)/10;else if(S.n<6){S.n=c.n+1;S.dec=Math.min(10,c.dec+1.5)}
-   tip='Sehr gut. Nächste Runde etwas schwerer: '+S.n+'-back mit '+f1(S.dec)+' s.'}
-  else if(pct<60){if(c.dec<6)S.dec=Math.round(Math.min(10,c.dec*1.25)*10)/10;else if(c.n>1)S.n=c.n-1;
-   tip='Nächste Runde etwas leichter: '+S.n+'-back mit '+f1(S.dec)+' s.'}
-  else tip='Gute Stufe. Die nächste Runde bleibt gleich.';save();sync()}
- else tip=pct>=85?'Über 85 %: Zeit verkürzen oder N erhöhen.':pct<60?'Unter 60 %: mehr Zeit geben oder N senken.':'Gute Übungsstufe, hier weiter trainieren.';
- $('res').hidden=false;
- $('res').innerHTML=`<h2>Ergebnis</h2><div class="big">${pct} % richtig</div>
- <p>${r.cfg.n}-back, ${TNAME[r.cfg.type]}, ${f1(r.cfg.dec)} s Entscheidungszeit, ${S.len} Entscheidungen. ${tip}</p>
- <div class="kpis"><div><b>${r.hit} / ${nM}</b><span>„gleich“ erkannt</span></div><div><b>${r.cr} / ${nN}</b><span>„nicht gleich“ erkannt</span></div>
- <div><b>${r.fa}</b><span>falscher Alarm</span></div><div><b>${r.miss}</b><span>verpasst</span></div>
- ${r.cfg.mode==='yn'?`<div><b>${r.slow}</b><span>zu langsam</span></div>`:''}<div><b>${rt==null?'–':f1(rt/1000)+' s'}</b><span>Ø Reaktionszeit</span></div></div>`;
- addHist({d:Date.now(),n:r.cfg.n,t:r.cfg.type,dec:r.cfg.dec,show:r.cfg.show,len:S.len,pct,rt});
- $('msg').textContent='Runde fertig. Leertaste für die nächste.';$('res').scrollIntoView({behavior:'smooth',block:'nearest'})}
-function loadH(){try{return JSON.parse(localStorage.getItem('nb-hist')||'[]')}catch(e){return[]}}
-function addHist(h){try{window.SphairLog&&SphairLog.add('VMC',{pct:h.pct,lvl:h.n,n:h.len,rt:h.rt,info:h.n+'-back'})}catch(e){}const a=loadH();a.unshift(h);try{localStorage.setItem('nb-hist',JSON.stringify(a.slice(0,200)))}catch(e){}showH()}
+function finishBlock(){const r=run;clearT();run=null;$('bar').style.width='0';$('scaf').hidden=true;$('yes').disabled=$('no').disabled=true;
+ const s=stats(r);const b=sess.blocks[sess.bi];
+ if(!r.c.exam&&(sess.kind==='free'?S.auto:b.adapt))s.adapt=adapt(s);
+ if(r.c.scafAuto&&!r.c.exam)s.stage=stageUpdate(s);
+ sess.res.push(s);
+ addHist({d:Date.now(),n:r.c.n,t:r.c.type,dec:r.c.dec,show:r.c.show,len:r.c.len,pct:s.pct,rt:s.rt,bal:s.bal,dp:s.dp,hit:s.hit,miss:s.miss,fa:s.fa,cr:s.cr,
+  k:Object.fromEntries(Object.entries(s.byK).map(([k,o])=>[k,[o.n,o.e]])),x:r.c.exam?'ex':sess.kind==='day'?'day':'tr',v:!!r.c.vary,pr:s.pr.n?[s.pr.n,s.pr.ok]:undefined});
+ sess.bi++;
+ if(sess.bi<sess.blocks.length){
+  if(sess.kind==='exam'){$('msg').textContent='Nächster Durchlauf';tGap=setTimeout(()=>{if(sess)startBlock()},3000);return}
+  waiting=true;showResults();$('msg').textContent='Block '+sess.bi+' von '+sess.blocks.length+' fertig. Kurze Pause, dann weiter mit Leertaste.';
+  $('start').firstChild.textContent='Weiter ';$('start').disabled=false;return}
+ noiseOff();showResults();const k=sess.kind;sess.done=true;lock(false);$('start').firstChild.textContent='Training ';$('sMode').textContent=k==='exam'?'Prüfung fertig':k==='day'?'Tagesrunde fertig':'Training';
+ $('msg').textContent=k==='day'?'Tagesrunde geschafft.':'Runde fertig. Leertaste für die nächste.';sess=null}
+
+function blockHTML(s,idx){const c=s.c;const rows=['T','X','F','C','N'].filter(k=>s.byK[k]).map(k=>{const o=s.byK[k],p=Math.round(o.e/o.n*100);
+  return`<div><span>${KNAME[k]}</span><i class="${p>30?'bad':''}" style="width:${Math.max(2,p)}%"></i><b>${o.e}/${o.n}</b></div>`}).join('');
+ const pl=c.n>=2?`<h3>Fehler nach Platz in der Reihe</h3><div class="bars">${s.byP.map((p,k)=>{const q=p.n?Math.round(p.e/p.n*100):0;return`<div><span>Platz ${k+1}</span><i class="${q>30?'bad':''}" style="width:${Math.max(2,q)}%"></i><b>${q} %</b></div>`}).join('')}</div>`:'';
+ const strip=s.items.map((x,j)=>`<button data-j="${j}" class="${x.ok?'':'e'} ${x.k==='T'?'t':''}" aria-label="Reiz ${j+1}">${isSym(c.type)?symSVG(x.v,s.ctx):`<span>${c.type==='let'?LET[x.v]:c.type==='num'?NUM[x.v]:c.type==='pos'?x.v+1:'◆'}</span>`}</button>`).join('');
+ return`<div class="big">${s.bal} % ausgewogen</div>
+ <p>${s.pct} % richtig. Mit „immer Nein“ hätte man ${s.chance} %, darum zählt der ausgewogene Wert: Mittel aus erkannten Treffern und erkannten Nicht-Treffern (Raten ergibt 50 %). Trennschärfe d′ ${f1(s.dp)}.</p>
+ <p>${c.n}-back, ${TNAME[c.type]}, ${f1(c.dec)} s Entscheidungszeit, ${f1(c.show)} s Anzeige, ${c.len} Entscheidungen, ${c.pm} % „gleich“${c.vary?', mit Variation':''}.${s.adapt?' '+s.adapt:''}${s.stage?' '+s.stage+'.':''}</p>
+ <div class="kpis"><div><b>${s.hit} / ${s.nT}</b><span>„gleich“ erkannt</span></div><div><b>${s.cr} / ${s.nN}</b><span>„nicht gleich“ erkannt</span></div>
+ <div><b>${s.fa}</b><span>falscher Alarm</span></div><div><b>${s.miss}</b><span>verpasst</span></div>
+ ${c.mode==='yn'?`<div><b>${s.slow}</b><span>zu langsam</span></div>`:''}<div><b>${s.rt==null?'–':f1(s.rt/1000)+' s'}</b><span>Ø Reaktionszeit</span></div>
+ ${s.pr.n?`<div><b>${s.pr.ok} / ${s.pr.n}</b><span>Kontrollfragen richtig</span></div>`:''}${s.post!=null?`<div><b>${s.post} %</b><span>nach Störung richtig (sonst ${s.rest} %)</span></div>`:''}</div>
+ <p class="tip"><b>Tipp:</b> ${tip(s)}</p>
+ <h3>Fehler nach Art</h3><div class="bars">${rows}</div>${pl}
+ <h3>Verlauf über die Runde</h3><p class="small">Anfang ${s.th[0]??'–'} % · Mitte ${s.th[1]??'–'} % · Ende ${s.th[2]??'–'} % richtig</p>
+ <h3>Rückblick</h3><p class="note">Rot umrandet = Fehler, blauer Strich = Treffer. Antippen zeigt, womit zu vergleichen war.</p>
+ <div class="strip" data-b="${idx}">${strip}</div><div class="detail" id="det${idx}"></div>`}
+function showResults(){const R0=sess.res,el=$('res');el.hidden=false;let h='';
+ if(R0.length===1&&sess.blocks.length===1)h=`<h2>Ergebnis</h2>`+blockHTML(R0[0],0);
+ else{h=`<h2>${sess.kind==='exam'?'Prüfung':'Tagesrunde'}: ${R0.length} von ${sess.blocks.length} ${sess.kind==='exam'?'Durchläufen':'Blöcken'}</h2>
+  <div class="scroll"><table><thead><tr><th>Teil</th><th>Regel</th><th class="n">Zeit</th><th class="n">Ausgewogen</th><th class="n">Richtig</th><th>Häufigster Fehler</th></tr></thead><tbody>${R0.map((s,k)=>{
+   const w=Object.entries(s.byK).filter(([,o])=>o.e).sort((a,b)=>b[1].e/b[1].n-a[1].e/a[1].n)[0];
+   return`<tr><td>${k+1}. ${s.label}</td><td>${s.c.n}-back</td><td class="n">${f1(s.c.dec)} s</td><td class="n">${s.bal} %</td><td class="n">${s.pct} %</td><td>${w?KNAME[w[0]]:'–'}</td></tr>`}).join('')}</tbody></table></div>
+  ${sess.kind==='exam'||sess.bi>=sess.blocks.length?`<p><b>Gesamt ausgewogen: ${Math.round(R0.reduce((a,s)=>a+s.bal,0)/R0.length)} %</b></p>`:''}
+  ${R0.map((s,k)=>`<details ${k===R0.length-1?'open':''}><summary>${k+1}. ${s.label}: Details</summary>${blockHTML(s,k)}</details>`).join('')}`}
+ el.innerHTML=h;
+ for(const st of el.querySelectorAll('.strip'))st.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=R0[+st.dataset.b],x=s.items[+b.dataset.j],c=s.c;
+  const prev=s.seq[x.i-c.n],lab=v=>isSym(c.type)?`<span class="mini">${symSVG(v,s.ctx)}</span>`:`<b>${c.type==='let'?LET[v]:c.type==='num'?NUM[v]:v+1}</b>`;
+  const said=x.said===true?'Ja':x.said===false?'Nein':'keine Antwort';
+  $('det'+st.dataset.b).innerHTML=`Reiz ${b.dataset.j*1+1}: ${lab(x.v)} verglichen mit ${lab(prev)} (vor ${c.n}). ${KNAME[x.k]}, Platz ${x.place}. Deine Antwort: ${said}${x.rt?' nach '+f1(x.rt/1000)+' s':''}. ${x.ok?'Richtig.':'Falsch.'}`};
+ el.scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+/* ---------- Verlauf und Fortschritt ---------- */
+function loadH(){return LS.get('nb-hist',[])}
+function addHist(h){try{window.SphairLog&&SphairLog.add('VMC',{pct:h.pct,lvl:h.n,n:h.len,rt:h.rt,info:h.n+'-back'+(h.x==='ex'?' Prüfung':'')})}catch(e){}const a=loadH();a.unshift(h);LS.set('nb-hist',a.slice(0,2000));showH()}
+const XN={ex:'Prüfung',day:'Tagesrunde',tr:'Training'};
 function showH(){const a=loadH();
- $('hist').innerHTML=a.slice(0,30).map(h=>`<tr><td>${new Date(h.d).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${+h.n}-back</td><td>${TNAME[h.t]||''}</td><td class="n">${f1(+h.dec)} s</td><td class="n">${f1(+h.show)} s</td><td class="n">${+h.pct} %</td><td class="n">${h.rt==null?'–':f1(h.rt/1000)+' s'}</td></tr>`).join('');
- $('histNote').textContent=a.length?'Gespeichert nur in diesem Browser.':'Noch keine Runden. Deine Ergebnisse erscheinen hier.'}
-$('clr').onclick=()=>{try{localStorage.removeItem('nb-hist')}catch(e){}showH()};
-$('start').onclick=start;$('stop').onclick=()=>stop(false);
+ $('hist').innerHTML=a.slice(0,30).map(h=>`<tr><td>${new Date(h.d).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${XN[h.x]||'Training'}${h.v?' · var.':''}</td><td>${+h.n}-back</td><td>${TNAME[h.t]||''}</td><td class="n">${f1(+h.dec)} s</td><td class="n">${f1(+h.show)} s</td><td class="n">${+h.pct} %</td><td class="n">${h.bal==null?'–':+h.bal+' %'}</td><td class="n">${h.rt==null?'–':f1(h.rt/1000)+' s'}</td></tr>`).join('');
+ $('histNote').textContent=a.length?'Gespeichert nur in diesem Browser. '+a.length+' Runden insgesamt, die letzten 30 sind hier aufgeführt.':'Noch keine Runden. Deine Ergebnisse erscheinen hier.';chart()}
+let clrArm=0;
+$('clr').onclick=()=>{if(Date.now()-clrArm>5000){clrArm=Date.now();$('clr').textContent='Wirklich löschen? Nochmals tippen';setTimeout(()=>{$('clr').textContent='Verlauf löschen'},5000);return}
+ try{const v=localStorage.getItem('nb-hist');if(v)localStorage.setItem('nb-backup-clear',JSON.stringify({d:Date.now(),v}));localStorage.removeItem('nb-hist')}catch(e){}clrArm=0;$('clr').textContent='Verlauf löschen';showH()};
+const dayOf=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
+function chart(){const a=loadH(),off=LS.get('nb-off',[]);const per=new Map();
+ for(const h of a){const sc=h.bal!=null?h.bal:h.pct;if(sc>=80){const k=dayOf(h.d);per.set(k,Math.max(per.get(k)||0,+h.n))}}
+ const days=[...new Set([...per.keys(),...off.map(o=>dayOf(o.d))])].sort((x,y)=>x-y).slice(-45);
+ if(!days.length){$('chart').innerHTML='<p class="note">Noch keine Runde mit mindestens 80 %. Die Kurve erscheint, sobald es eine gibt.</p>';showOff();return}
+ const W=640,H=200,L=34,B=24,T=10,Rr=10,x0=days[0],x1=Math.max(days[days.length-1],x0+864e5*6);
+ const X=d=>L+(d-x0)/(x1-x0)*(W-L-Rr),Y=n=>T+(6-n)/5*(H-T-B);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Höchste sichere Regel pro Tag">`;
+ for(let n=1;n<=6;n++)s+=`<line class="ax" x1="${L}" x2="${W-Rr}" y1="${Y(n)}" y2="${Y(n)}" stroke-width="1"/><text x="${L-8}" y="${Y(n)+4}" text-anchor="end">${n}</text>`;
+ const fmt=d=>new Date(d).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit'});
+ s+=`<text x="${L}" y="${H-6}">${fmt(x0)}</text><text x="${W-Rr}" y="${H-6}" text-anchor="end">${fmt(x1)}</text>`;
+ const tp=days.filter(d=>per.has(d));
+ if(tp.length>1)s+=`<polyline points="${tp.map(d=>X(d).toFixed(1)+','+Y(per.get(d)).toFixed(1)).join(' ')}" fill="none" stroke="#1f6fc2" stroke-width="2"/>`;
+ for(const d of tp)s+=`<circle cx="${X(d)}" cy="${Y(per.get(d))}" r="5" fill="#1f6fc2" style="stroke:var(--panel)" stroke-width="2"><title>${fmt(d)}: ${per.get(d)}-back mit mindestens 80 %</title></circle>`;
+ for(const o of off){const cx=X(dayOf(o.d)),cy=Y(cl(+o.n,1,6));s+=`<rect x="${cx-6}" y="${cy-6}" width="12" height="12" rx="2" fill="#ff5a1f" style="stroke:var(--panel)" stroke-width="2" transform="rotate(45 ${cx} ${cy})"><title>Offiziell ${fmt(o.d)}: ${+o.n}-back, ${+o.p} %</title></rect>`}
+ $('chart').innerHTML=s+'</svg>';showOff()}
+function showOff(){const off=LS.get('nb-off',[]);$('oList').innerHTML=off.length?'Offizielle Ergebnisse: '+off.slice(-6).map((o,k)=>`${new Date(o.d).toLocaleDateString('de-CH')} ${+o.n}-back ${+o.p} % <button class="small" data-k="${off.length-Math.min(6,off.length)+k}" style="min-height:32px;padding:0 8px" aria-label="Eintrag löschen">×</button>`).join(' · '):'';
+ for(const b of $('oList').querySelectorAll('button'))b.onclick=()=>{const o=LS.get('nb-off',[]);o.splice(+b.dataset.k,1);LS.set('nb-off',o);chart()}}
+$('oD').valueAsDate=new Date();
+$('oAdd').onclick=()=>{const d=$('oD').value?new Date($('oD').value+'T12:00').getTime():Date.now(),n=cl(+$('oN').value||1,1,6),p=cl(+$('oP').value||0,0,100);const o=LS.get('nb-off',[]);o.push({d,n,p});o.sort((a,b)=>a.d-b.d);LS.set('nb-off',o);chart()};
+
+/* ---------- Codewörter und Drill ---------- */
+function codesUI(){$('codesCol').innerHTML=COL.map((c,k)=>`<label><span class="sw" style="background:${c}"></span><input data-c="${k}" value="${esc(CODES.col[k]||'')}" aria-label="Vorsilbe ${CNAME[k]}"></label>`).join('');
+ $('codesSh').innerHTML=SY.map((_,k)=>`<label>${symSVG(k*4,null)}<input data-s="${k}" value="${esc(CODES.sh[k]||'')}" aria-label="Wort für Form ${k+1}"></label>`).join('');
+ for(const i of document.querySelectorAll('#codesCol input,#codesSh input'))i.onchange=()=>{if(i.dataset.c!=null)CODES.col[+i.dataset.c]=i.value.trim();else CODES.sh[+i.dataset.s]=i.value.trim();LS.set('nb-codes',CODES)}}
+let D=null;
+function drillShow(){const d=D;if(d.k>=d.items.length)return drillEnd();const v=d.items[d.k];d.t0=performance.now();d.shown=false;
+ $('drill').innerHTML=symSVG(v,d.ctx)+'<div class="code"></div>';$('drNext').disabled=false}
+function drillNext(){const d=D;if(!d||d.wait)return;const rt=performance.now()-d.t0;d.rts.push([d.items[d.k],rt]);$('drNext').disabled=true;
+ if($('drShow').checked&&d.set==='sym'){d.wait=true;$('drill').querySelector('.code').textContent=codeOf(d.items[d.k]);setTimeout(()=>{d.wait=false;d.k++;drillShow()},650)}
+ else{d.k++;setTimeout(drillShow,150)}}
+function drillEnd(){const d=D;D=null;$('drNext').disabled=true;$('drGo').disabled=false;const t=d.rts.map(x=>x[1]).sort((a,b)=>a-b),avg=t.reduce((a,b)=>a+b,0)/t.length,med=t[Math.floor(t.length/2)];
+ const slow=d.rts.slice().sort((a,b)=>b[1]-a[1]).slice(0,3);
+ $('drill').innerHTML=`<div class="msg">Ø ${f1(avg/1000)} s · Median ${f1(med/1000)} s</div>`;
+ const hist=LS.get('nb-drill',[]);hist.unshift({d:Date.now(),set:d.set,avg:Math.round(avg),med:Math.round(med)});LS.set('nb-drill',hist.slice(0,300));
+ $('drRes').innerHTML=`${med<500?'Ziel erreicht: Benennen läuft automatisch.':'Noch über 0,5 s: weiter drillen, bis die Wörter ohne Nachdenken kommen.'} Am langsamsten: ${slow.map(x=>`<span class="mini">${symSVG(x[0],d.ctx)}</span> ${f1(x[1]/1000)} s${d.set==='sym'?' ('+esc(codeOf(x[0]))+')':''}`).join(', ')}. Letzte Drills: ${hist.slice(0,5).map(h=>f1(h.med/1000)+' s').join(' · ')}`}
+$('drGo').onclick=()=>{if(run)return;const set=$('drSet').value,ctx={shapes:set==='nov'?genShapes(12):SY,pal:COL};const items=[];let last=-1;
+ for(let k=0;k<20;k++){let v;do{v=RI(0,ctx.shapes.length-1)*4+RI(0,3)}while(v===last);items.push(v);last=v}
+ D={set,ctx,items,k:0,rts:[]};$('drGo').disabled=true;$('drRes').textContent='';drillShow()};
+$('drNext').onclick=drillNext;
+
+/* ---------- Bedienung ---------- */
+$('start').onclick=()=>startSession(waiting&&sess?sess.kind:'free');$('exam').onclick=()=>startSession('exam');$('day').onclick=()=>startSession('day');$('stop').onclick=stop;
 $('yes').onclick=()=>answer(true);$('no').onclick=()=>answer(false);
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select')&&e.key!==' ')return;
+let tx=null;$('scope').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('scope').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)<50||!run)return;if(dx>0)answer(true);else if(S.mode==='yn')answer(false)},{passive:true});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select')&&e.key!==' ')return;if(e.target.matches('input')&&e.key===' ')return;
  const k=e.key.toLowerCase();
+ if(run&&run.probeKeys&&/^[1-4]$/.test(k)){e.preventDefault();run.probeKeys(+k-1);return}
+ if(D&&e.key===' '){e.preventDefault();drillNext();return}
  if(k==='j'){e.preventDefault();answer(true)}
- else if(k==='f'&&S.mode==='yn'){e.preventDefault();answer(false)}
- else if(e.key===' '&&!run){e.preventDefault();start()}
- else if(e.key==='Escape'&&run)stop(false)});
-sync();render(null);showH();
+ else if(k==='f'&&(run?run.c.mode:S.mode)==='yn'){e.preventDefault();answer(false)}
+ else if(e.key===' '&&!run){e.preventDefault();startSession(waiting&&sess?sess.kind:'free')}
+ else if(e.key==='Escape'&&(run||sess))stop()});
+sync();render(null);showH();codesUI();
 }
 </script>
 </body>
